@@ -1,0 +1,125 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import db from "./config/database.js";
+import path from "path";
+import { fileURLToPath } from "url";
+import produkRoutes from "./routes/produk.js";
+import pelangganRoutes from "./routes/pelanggan.js";
+import layananRoutes from "./routes/layanan.js";
+import barangMasukRoutes from "./routes/barangMasuk.js";
+import transaksiRoutes from "./routes/transaksi.js";
+import groomingRoutes from "./routes/grooming.js";
+
+dotenv.config();
+
+const app = express();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+app.use(cors());
+app.use(express.json());
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/api/pelanggan", pelangganRoutes);
+app.use("/api/layanan", layananRoutes);
+app.use("/api/barang-masuk", barangMasukRoutes);
+app.use("/api/transaksi", transaksiRoutes);
+app.use("/api/grooming", groomingRoutes);
+
+// Halaman utama API
+app.get("/", (req, res) => {
+  res.json({
+    message: "API Sistem Petshop berhasil berjalan",
+  });
+});
+
+// Tes koneksi database
+app.get("/api/test-db", async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT DATABASE() AS database_name");
+
+    res.json({
+      success: true,
+      message: "Database berhasil terhubung",
+      database: rows[0].database_name,
+    });
+  } catch (error) {
+    console.error("Database error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Koneksi database gagal",
+    });
+  }
+});
+
+// API Produk (CRUD)
+app.use("/api/produk", produkRoutes);
+
+// API Statistik Dashboard Karyawan
+app.get("/api/dashboard/stats", async (req, res) => {
+  try {
+    const [rows] = await db.query(`
+      SELECT
+        (SELECT COUNT(*)
+         FROM produk) AS total_produk,
+
+        (SELECT COUNT(*)
+         FROM transaksi
+         WHERE tanggal = CURDATE()
+         AND status_pembayaran = 'lunas'
+        ) AS total_penjualan,
+
+        (SELECT COUNT(*)
+         FROM pelanggan) AS total_pelanggan,
+
+        (SELECT COUNT(*)
+         FROM grooming
+         WHERE tanggal = CURDATE()
+         AND status != 'batal'
+        ) AS booking_grooming,
+
+        (SELECT COALESCE(SUM(total_bayar), 0)
+         FROM transaksi
+         WHERE tanggal = CURDATE()
+         AND status_pembayaran = 'lunas'
+        ) AS pendapatan_penjualan,
+
+        (SELECT COALESCE(SUM(total), 0)
+         FROM grooming
+         WHERE tanggal = CURDATE()
+         AND status_pembayaran = 'lunas'
+         AND status != 'batal'
+        ) AS pendapatan_grooming
+    `);
+
+    const data = rows[0];
+
+    res.json({
+      success: true,
+      data: {
+        total_produk: Number(data.total_produk),
+        total_penjualan: Number(data.total_penjualan),
+        total_pelanggan: Number(data.total_pelanggan),
+        booking_grooming: Number(data.booking_grooming),
+        pendapatan_penjualan: Number(data.pendapatan_penjualan),
+        pendapatan_grooming: Number(data.pendapatan_grooming),
+        total_pendapatan:
+          Number(data.pendapatan_penjualan) + Number(data.pendapatan_grooming),
+      },
+    });
+  } catch (error) {
+    console.error("Dashboard error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Gagal mengambil statistik dashboard",
+    });
+  }
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server berjalan di http://localhost:${PORT}`);
+});

@@ -1,0 +1,146 @@
+import {
+  LayoutDashboard,
+  Users,
+  Package,
+  ClipboardList,
+  PackagePlus,
+  ShoppingCart,
+  Scissors,
+  Warehouse,
+  Receipt,
+  FileBarChart,
+  PawPrint,
+  LogOut,
+  ChevronRight,
+} from "lucide-react";
+
+import { NavLink } from "react-router-dom";
+
+const menuGroups = [
+  {
+    label: "Menu Utama",
+    items: [{ title: "Dashboard", path: "/karyawan", icon: LayoutDashboard }],
+  },
+  {
+    label: "Master Data",
+    items: [
+      { title: "Pelanggan", path: "/karyawan/pelanggan", icon: Users },
+      { title: "Produk", path: "/karyawan/produk", icon: Package },
+      { title: "Layanan", path: "/karyawan/layanan", icon: ClipboardList },
+      {
+        title: "Barang Masuk",
+        path: "/karyawan/barang-masuk",
+        icon: PackagePlus,
+      },
+    ],
+  },
+  {
+    label: "Transaksi",
+    items: [
+      {
+        title: "Transaksi Penjualan",
+        path: "/karyawan/transaksi",
+        icon: ShoppingCart,
+      },
+      {
+        title: "Layanan Grooming",
+        path: "/karyawan/grooming",
+        icon: Scissors,
+      },
+    ],
+  },
+  {
+    label: "Laporan",
+    items: [
+      {
+        title: "Laporan Stok",
+        path: "/karyawan/laporan/stok",
+        icon: Warehouse,
+      },
+      {
+        title: "Laporan Penjualan",
+        path: "/karyawan/laporan/penjualan",
+        icon: Receipt,
+      },
+      {
+        title: "Laporan Grooming",
+        path: "/karyawan/laporan/grooming",
+        icon: Scissors,
+      },
+      {
+        title: "Laporan Pelanggan",
+        path: "/karyawan/laporan/pelanggan",
+        icon: Users,
+      },
+      {
+        title: "Laporan Barang Masuk",
+        path: "/karyawan/laporan/barang-masuk",
+        icon: FileBarChart,
+      },
+    ],
+  },
+];
+
+function Sidebar() {
+  return (
+    <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col bg-slate-950 text-white">
+      <div className="flex h-20 shrink-0 items-center gap-3 border-b border-slate-800 px-6">
+        <div className="rounded-xl bg-blue-600 p-2">
+          <PawPrint size={25} />
+        </div>
+
+        <div>
+          <h1 className="text-lg font-bold">BigBoss Petshop</h1>
+          <p className="text-xs text-slate-400">Management System</p>
+        </div>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {menuGroups.map((group) => (
+          <div key={group.label} className="pt-6">
+            <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {group.label}
+            </p>
+
+            <div className="space-y-1">
+              {group.items.map((menu) => {
+                const Icon = menu.icon;
+
+                return (
+                  <NavLink
+                    key={menu.path}
+                    to={menu.path}
+                    end={menu.path === "/karyawan"}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between rounded-xl px-4 py-2.5 transition ${
+                        isActive
+                          ? "bg-blue-600 text-white"
+                          : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                      }`
+                    }
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon size={19} />
+                      <span className="text-sm font-medium">{menu.title}</span>
+                    </div>
+
+                    <ChevronRight size={15} />
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="shrink-0 border-t border-slate-800 p-4">
+        <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-400 hover:bg-slate-800">
+          <LogOut size={19} />
+          Keluar
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+export default Sidebar;
