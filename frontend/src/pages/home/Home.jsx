@@ -20,6 +20,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import "./home.css";
+import { getUser, hapusSesi } from "../../lib/auth";
 
 const API = "http://localhost:5000";
 
@@ -201,6 +202,8 @@ const Skeleton = () => (
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [buka, setBuka] = useState(false);
+  const [user, setUser] = useState(getUser());
+  const isStaff = user && ["karyawan", "pimpinan"].includes(user.role);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -247,14 +250,47 @@ function Navbar() {
           ))}
         </nav>
 
-        <a
-          href={waLink("Halo BigBoss Petshop, saya ingin bertanya.")}
-          target="_blank"
-          rel="noreferrer"
-          className="bb-shine hidden items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#E91E8C] md:inline-flex"
-        >
-          <MessageCircle size={16} /> Hubungi Kami
-        </a>
+        <div className="hidden items-center gap-3 md:flex">
+          {user ? (
+            <>
+              {isStaff && (
+                <Link
+                  to="/karyawan"
+                  className="font-semibold text-slate-700 hover:text-[#E91E8C]"
+                >
+                  Panel
+                </Link>
+              )}
+              <span className="text-sm font-semibold text-slate-600">
+                Halo, {user.nama_lengkap?.split(" ")[0]}
+              </span>
+              <button
+                onClick={() => {
+                  hapusSesi();
+                  setUser(null);
+                }}
+                className="rounded-full border-2 border-slate-900 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-slate-900 hover:text-white"
+              >
+                Keluar
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="font-semibold text-slate-700 hover:text-[#E91E8C]"
+              >
+                Masuk
+              </Link>
+              <Link
+                to="/register"
+                className="bb-shine rounded-full bg-[#E91E8C] px-5 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-lg"
+              >
+                Daftar
+              </Link>
+            </>
+          )}
+        </div>
 
         <button
           onClick={() => setBuka(!buka)}

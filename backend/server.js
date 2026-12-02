@@ -10,6 +10,8 @@ import layananRoutes from "./routes/layanan.js";
 import barangMasukRoutes from "./routes/barangMasuk.js";
 import transaksiRoutes from "./routes/transaksi.js";
 import groomingRoutes from "./routes/grooming.js";
+import authRoutes from "./routes/auth.js";
+import { staff, publikBaca } from "./middleware/auth.js";
 
 dotenv.config();
 
@@ -20,11 +22,13 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-app.use("/api/pelanggan", pelangganRoutes);
-app.use("/api/layanan", layananRoutes);
-app.use("/api/barang-masuk", barangMasukRoutes);
-app.use("/api/transaksi", transaksiRoutes);
-app.use("/api/grooming", groomingRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/produk", publikBaca, produkRoutes);
+app.use("/api/layanan", publikBaca, layananRoutes);
+app.use("/api/pelanggan", staff, pelangganRoutes);
+app.use("/api/barang-masuk", staff, barangMasukRoutes);
+app.use("/api/transaksi", staff, transaksiRoutes);
+app.use("/api/grooming", staff, groomingRoutes);
 
 // Halaman utama API
 app.get("/", (req, res) => {
@@ -57,7 +61,7 @@ app.get("/api/test-db", async (req, res) => {
 app.use("/api/produk", produkRoutes);
 
 // API Statistik Dashboard Karyawan
-app.get("/api/dashboard/stats", async (req, res) => {
+app.get("/api/dashboard/stats", staff, async (req, res) => {
   try {
     const [rows] = await db.query(`
       SELECT

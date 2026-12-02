@@ -13,8 +13,8 @@ import {
   LogOut,
   ChevronRight,
 } from "lucide-react";
-
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { hapusSesi } from "../lib/auth";
 
 const menuGroups = [
   {
@@ -82,6 +82,14 @@ const menuGroups = [
 ];
 
 function Sidebar() {
+  const navigate = useNavigate();
+
+  const keluar = () => {
+    if (!confirm("Yakin ingin keluar?")) return;
+    hapusSesi();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col bg-slate-950 text-white">
       <div className="flex h-20 shrink-0 items-center gap-3 border-b border-slate-800 px-6">
@@ -134,7 +142,10 @@ function Sidebar() {
       </nav>
 
       <div className="shrink-0 border-t border-slate-800 p-4">
-        <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-400 hover:bg-slate-800">
+        <button
+          onClick={keluar}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-400 hover:bg-slate-800"
+        >
           <LogOut size={19} />
           Keluar
         </button>
