@@ -4,14 +4,19 @@ import dotenv from "dotenv";
 import db from "./config/database.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import {
+  hanyaKaryawan,
+  hanyaPelanggan,
+  publikBaca,
+} from "./middleware/auth.js";
+import authRoutes from "./routes/auth.js";
 import produkRoutes from "./routes/produk.js";
 import pelangganRoutes from "./routes/pelanggan.js";
 import layananRoutes from "./routes/layanan.js";
 import barangMasukRoutes from "./routes/barangMasuk.js";
 import transaksiRoutes from "./routes/transaksi.js";
 import groomingRoutes from "./routes/grooming.js";
-import authRoutes from "./routes/auth.js";
-import { staff, publikBaca } from "./middleware/auth.js";
+import sayaRoutes from "./routes/saya.js";
 
 dotenv.config();
 
@@ -22,22 +27,13 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-app.use("/api/auth", authRoutes);
-app.use("/api/produk", publikBaca, produkRoutes);
-app.use("/api/layanan", publikBaca, layananRoutes);
-app.use("/api/pelanggan", staff, pelangganRoutes);
-app.use("/api/barang-masuk", staff, barangMasukRoutes);
-app.use("/api/transaksi", staff, transaksiRoutes);
-app.use("/api/grooming", staff, groomingRoutes);
 
-// Halaman utama API
 app.get("/", (req, res) => {
   res.json({
     message: "API Sistem Petshop berhasil berjalan",
   });
 });
 
-// Tes koneksi database
 app.get("/api/test-db", async (req, res) => {
   try {
     const [rows] = await db.query("SELECT DATABASE() AS database_name");
@@ -57,11 +53,24 @@ app.get("/api/test-db", async (req, res) => {
   }
 });
 
-// API Produk (CRUD)
-app.use("/api/produk", produkRoutes);
+// Auth
+app.use("/api/auth", authRoutes);
 
-// API Statistik Dashboard Karyawan
-app.get("/api/dashboard/stats", staff, async (req, res) => {
+// Publik (GET) / karyawan (tulis)
+app.use("/api/produk", publikBaca, produkRoutes);
+app.use("/api/layanan", publikBaca, layananRoutes);
+
+// Hanya karyawan
+app.use("/api/pelanggan", hanyaKaryawan, pelangganRoutes);
+app.use("/api/barang-masuk", hanyaKaryawan, barangMasukRoutes);
+app.use("/api/transaksi", hanyaKaryawan, transaksiRoutes);
+app.use("/api/grooming", hanyaKaryawan, groomingRoutes);
+
+// Hanya pelanggan (data miliknya sendiri)
+app.use("/api/saya", hanyaPelanggan, sayaRoutes);
+
+// Dashboard karyawan
+app.get("/api/dashboard/stats", hanyaKaryawan, async (req, res) => {
   try {
     const [rows] = await db.query(`
       SELECT

@@ -10,7 +10,7 @@ class InputError extends Error {}
 
 const hariIni = () => new Date().toLocaleDateString("sv-SE");
 
-const buatKode = async (conn, tanggal) => {
+export const buatKode = async (conn, tanggal) => {
   const prefix = `TRX-${tanggal.replaceAll("-", "")}-`;
   const [rows] = await conn.query(
     `SELECT kode_transaksi FROM transaksi
@@ -23,7 +23,7 @@ const buatKode = async (conn, tanggal) => {
 };
 
 // Kurangi jumlah_tersisa pada batch barang masuk (expired terdekat lebih dulu)
-const kurangiBatch = async (conn, produkId, jumlah) => {
+export const kurangiBatch = async (conn, produkId, jumlah) => {
   const [batch] = await conn.query(
     `SELECT id, jumlah_tersisa FROM detail_barang_masuk
      WHERE produk_id = ? AND jumlah_tersisa > 0 AND status_expired = 0

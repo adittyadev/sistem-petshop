@@ -12,9 +12,11 @@ import {
   PawPrint,
   LogOut,
   ChevronRight,
+  User,
+  Home,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { hapusSesi } from "../lib/auth";
+import { hapusSesi, getUser } from "../lib/auth";
 
 const menuGroups = [
   {
@@ -81,8 +83,31 @@ const menuGroups = [
   },
 ];
 
+const menuPelanggan = [
+  {
+    label: "Akun Saya",
+    items: [
+      { title: "Status Grooming", path: "/akun/grooming", icon: Scissors },
+      { title: "Riwayat Transaksi", path: "/akun/transaksi", icon: Receipt },
+      { title: "Profil", path: "/akun/profil", icon: User },
+    ],
+  },
+  {
+    label: "Lainnya",
+    items: [{ title: "Beranda", path: "/", icon: Home }],
+  },
+];
+
 function Sidebar() {
   const navigate = useNavigate();
+
+  const user = getUser();
+  const grupTampil =
+    user?.role === "pelanggan"
+      ? menuPelanggan
+      : user?.role === "pimpinan"
+        ? menuGroups.filter((g) => g.label === "Laporan")
+        : menuGroups;
 
   const keluar = () => {
     if (!confirm("Yakin ingin keluar?")) return;
@@ -104,7 +129,7 @@ function Sidebar() {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {menuGroups.map((group) => (
+        {grupTampil.map((group) => (
           <div key={group.label} className="pt-6">
             <p className="px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
               {group.label}
@@ -118,7 +143,7 @@ function Sidebar() {
                   <NavLink
                     key={menu.path}
                     to={menu.path}
-                    end={menu.path === "/karyawan"}
+                    end={menu.path === "/karyawan" || menu.path === "/"}
                     className={({ isActive }) =>
                       `flex items-center justify-between rounded-xl px-4 py-2.5 transition ${
                         isActive

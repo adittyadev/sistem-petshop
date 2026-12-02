@@ -18,5 +18,17 @@ export const hapusSesi = () => {
   localStorage.removeItem("user");
 };
 
-export const halamanAwal = (role) =>
-  role === "karyawan" || role === "pimpinan" ? "/karyawan" : "/";
+// Halaman tujuan setelah login, sesuai peran
+export const halamanAwal = (role) => {
+  if (role === "karyawan") return "/karyawan";
+  if (role === "pimpinan") return "/karyawan/laporan/penjualan";
+  return "/";
+};
+
+// Tautan "area saya" di navbar Home
+export const tautanAkun = (role) =>
+  ({
+    karyawan: { to: "/karyawan", label: "Panel" },
+    pimpinan: { to: "/karyawan/laporan/penjualan", label: "Laporan" },
+    pelanggan: { to: "/akun", label: "Akun Saya" },
+  })[role] || null;

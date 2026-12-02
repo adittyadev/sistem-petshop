@@ -13,12 +13,10 @@ export const verifikasiToken = (req, res, next) => {
     req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch {
-    res
-      .status(401)
-      .json({
-        success: false,
-        message: "Sesi berakhir, silakan login kembali",
-      });
+    res.status(401).json({
+      success: false,
+      message: "Sesi berakhir, silakan login kembali",
+    });
   }
 };
 
@@ -31,13 +29,17 @@ export const izinkan =
           .status(403)
           .json({ success: false, message: "Anda tidak memiliki akses" });
 
-// Hanya karyawan dan pimpinan
-export const staff = [verifikasiToken, izinkan("karyawan", "pimpinan")];
+// Karyawan: semua modul operasional
+export const hanyaKaryawan = [verifikasiToken, izinkan("karyawan")];
 
-// GET boleh publik, selain GET hanya staff
+// Karyawan dan pimpinan: laporan
+export const laporanAkses = [verifikasiToken, izinkan("karyawan", "pimpinan")];
+
+// Pelanggan: data miliknya sendiri
+export const hanyaPelanggan = [verifikasiToken, izinkan("pelanggan")];
+
+// GET boleh publik, selain GET hanya karyawan
 export const publikBaca = (req, res, next) =>
   req.method === "GET"
     ? next()
-    : verifikasiToken(req, res, () =>
-        izinkan("karyawan", "pimpinan")(req, res, next),
-      );
+    : verifikasiToken(req, res, () => izinkan("karyawan")(req, res, next));

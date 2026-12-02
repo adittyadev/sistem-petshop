@@ -7,7 +7,7 @@ const METODE = ["Cash", "QRIS"];
 
 class InputError extends Error {}
 
-const buatKode = async (conn, tanggal) => {
+export const buatKode = async (conn, tanggal) => {
   const prefix = `GRM-${tanggal.replaceAll("-", "")}-`;
   const [rows] = await conn.query(
     `SELECT kode_grooming FROM grooming

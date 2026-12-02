@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   PawPrint,
   Scissors,
@@ -10,35 +10,14 @@ import {
   Star,
   Tag,
   Package,
-  Phone,
-  MapPin,
-  Clock,
-  Menu,
-  X,
   ArrowUp,
   ArrowRight,
   MessageCircle,
 } from "lucide-react";
 import "./home.css";
-import { getUser, hapusSesi } from "../../lib/auth";
-
-const API = "http://localhost:5000";
-
-// GANTI dengan data toko yang sebenarnya (ini hanya contoh)
-const INFO = {
-  alamat: "Padang, Sumatera Barat",
-  jam: "Setiap hari, 09.00 – 21.00 WIB",
-  telepon: "0812-3456-7890",
-  whatsapp: "6281234567890", // format: 62 + nomor tanpa 0 di depan
-};
-
-const MENU = [
-  { label: "Beranda", href: "#beranda" },
-  { label: "Layanan", href: "#layanan" },
-  { label: "Produk", href: "#produk" },
-  { label: "Keunggulan", href: "#keunggulan" },
-  { label: "Kontak", href: "#kontak" },
-];
+import Navbar from "../../components/publik/PublicNavbar";
+import PublicFooter from "../../components/publik/PublicFooter";
+import { API, rupiah, waLink } from "../../lib/publik";
 
 const MARQUEE = [
   "✂️ Grooming Profesional",
@@ -91,13 +70,9 @@ const LANGKAH = [
   },
 ];
 
-const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-const waLink = (pesan) =>
-  `https://wa.me/${INFO.whatsapp}?text=${encodeURIComponent(pesan)}`;
+const YOUTUBE_ID = "cn21CT7TB68";
+const JUMLAH_BERANDA = 3;
 
-/* ---------- Komponen kecil ---------- */
-
-// Muncul halus saat masuk layar
 function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
   const [tampil, setTampil] = useState(false);
@@ -127,44 +102,6 @@ function Reveal({ children, delay = 0, className = "" }) {
       {children}
     </div>
   );
-}
-
-// Angka menghitung naik saat terlihat
-function CountUp({ ke, durasi = 1200 }) {
-  const ref = useRef(null);
-  const [nilai, setNilai] = useState(0);
-  const [mulai, setMulai] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setMulai(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.4 },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!mulai) return;
-    let raf;
-    const t0 = performance.now();
-    const tick = (t) => {
-      const p = Math.min((t - t0) / durasi, 1);
-      setNilai(Math.round(ke * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [mulai, ke, durasi]);
-
-  return <span ref={ref}>{nilai}</span>;
 }
 
 function SectionHeader({ label, judul, teks, terang = false }) {
@@ -197,136 +134,69 @@ const Skeleton = () => (
   <div className="h-64 animate-pulse rounded-3xl bg-slate-200/70" />
 );
 
-/* ---------- Navbar ---------- */
-
-function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [buka, setBuka] = useState(false);
-  const [user, setUser] = useState(getUser());
-  const isStaff = user && ["karyawan", "pimpinan"].includes(user.role);
+function VideoGrooming() {
+  const ref = useRef(null);
+  const [tampil, setTampil] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setTampil(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
   }, []);
 
-  const linkClass =
-    "relative font-semibold text-slate-700 transition-colors hover:text-[#E91E8C] after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-[#E91E8C] after:transition-all after:duration-300 hover:after:w-full";
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled || buka
-          ? "bg-white/85 shadow-lg backdrop-blur-md"
-          : "bg-transparent"
-      }`}
-    >
-      <div
-        className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-all duration-300 ${
-          scrolled ? "h-16" : "h-20"
-        }`}
-      >
-        <a href="#beranda" className="flex items-center gap-3">
-          <span className="bb-wiggle grid h-11 w-11 place-items-center rounded-2xl bg-[#FFE600] text-slate-900 shadow-md">
-            <PawPrint size={24} />
-          </span>
-          <span className="leading-tight">
-            <span className="bb-heading block text-lg font-extrabold text-slate-900">
-              BigBoss
-            </span>
-            <span className="block text-xs font-bold tracking-widest text-[#E91E8C]">
-              PETSHOP
-            </span>
-          </span>
-        </a>
+    <section className="bg-white px-5 py-24">
+      <div className="mx-auto max-w-4xl">
+        <Reveal delay={150}>
+          <div className="relative">
+            <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] bg-[#FFE600]" />
 
-        <nav className="hidden items-center gap-8 md:flex">
-          {MENU.map((m) => (
-            <a key={m.href} href={m.href} className={linkClass}>
-              {m.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-3 md:flex">
-          {user ? (
-            <>
-              {isStaff && (
-                <Link
-                  to="/karyawan"
-                  className="font-semibold text-slate-700 hover:text-[#E91E8C]"
-                >
-                  Panel
-                </Link>
-              )}
-              <span className="text-sm font-semibold text-slate-600">
-                Halo, {user.nama_lengkap?.split(" ")[0]}
-              </span>
-              <button
-                onClick={() => {
-                  hapusSesi();
-                  setUser(null);
-                }}
-                className="rounded-full border-2 border-slate-900 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-slate-900 hover:text-white"
-              >
-                Keluar
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="font-semibold text-slate-700 hover:text-[#E91E8C]"
-              >
-                Masuk
-              </Link>
-              <Link
-                to="/register"
-                className="bb-shine rounded-full bg-[#E91E8C] px-5 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                Daftar
-              </Link>
-            </>
-          )}
-        </div>
-
-        <button
-          onClick={() => setBuka(!buka)}
-          className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow md:hidden"
-          aria-label="Menu"
-        >
-          {buka ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </div>
-
-      {buka && (
-        <div className="bb-fade-down border-t bg-white px-5 pb-5 md:hidden">
-          {MENU.map((m) => (
-            <a
-              key={m.href}
-              href={m.href}
-              onClick={() => setBuka(false)}
-              className="block border-b border-slate-100 py-3 font-semibold text-slate-700"
+            <div
+              ref={ref}
+              className="relative aspect-video overflow-hidden rounded-[2rem] bg-slate-900 shadow-2xl"
             >
-              {m.label}
-            </a>
-          ))}
-        </div>
-      )}
-    </header>
+              {tampil ? (
+                <iframe
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-[135%] w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2"
+                  src={`https://www.youtube.com/embed/${YOUTUBE_ID}?autoplay=1&mute=1&loop=1&playlist=${YOUTUBE_ID}&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1`}
+                  title="Video grooming kucing"
+                  allow="autoplay; encrypted-media"
+                  tabIndex={-1}
+                />
+              ) : (
+                <img
+                  src={`https://i.ytimg.com/vi/${YOUTUBE_ID}/hqdefault.jpg`}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              )}
+            </div>
+
+            <div className="bb-float absolute -left-4 -top-4 flex items-center gap-2 rounded-2xl bg-white px-4 py-2 text-sm font-bold text-slate-900 shadow-xl">
+              <Scissors size={16} className="text-[#E91E8C]" /> Grooming
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
-/* ---------- Halaman ---------- */
-
 export default function Home() {
+  const { hash } = useLocation();
   const [produk, setProduk] = useState([]);
   const [layanan, setLayanan] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [kategori, setKategori] = useState("Semua");
-  const [semua, setSemua] = useState(false);
   const [tombolAtas, setTombolAtas] = useState(false);
 
   useEffect(() => {
@@ -359,21 +229,24 @@ export default function Home() {
     };
   }, []);
 
-  const daftarKategori = [
-    "Semua",
-    ...new Set(produk.map((p) => p.kategori).filter(Boolean)),
-  ];
-  const tersaring =
-    kategori === "Semua"
-      ? produk
-      : produk.filter((p) => p.kategori === kategori);
-  const tampil = semua ? tersaring : tersaring.slice(0, 8);
+  // Datang dari halaman lain (mis. /produk -> "/#kontak"): scroll ke bagian tujuan
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const el = document.getElementById(hash.slice(1));
+    if (el) el.scrollIntoView();
+  }, [hash]);
+
+  // Beranda hanya menampilkan 3 teratas, selengkapnya ada di /layanan dan /produk
+  const layananTampil = layanan.slice(0, JUMLAH_BERANDA);
+  const produkTampil = produk.slice(0, JUMLAH_BERANDA);
 
   return (
     <div className="bb-home overflow-x-hidden bg-white text-slate-800">
       <Navbar />
 
-      {/* ================= HERO ================= */}
       <section
         id="beranda"
         className="relative overflow-hidden bg-[#FFFDF0] pb-24 pt-28 md:pb-32 md:pt-36"
@@ -434,7 +307,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Visual hero */}
           <div
             className="bb-fade-up relative mx-auto aspect-square w-full max-w-md"
             style={{ animationDelay: "0.3s" }}
@@ -495,7 +367,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= MARQUEE ================= */}
       <div className="relative z-10 -mt-8 overflow-hidden py-6">
         <div className="-mx-4 -rotate-1 bg-[#E91E8C] py-4 shadow-lg">
           <div className="bb-marquee-track">
@@ -511,27 +382,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ================= STATISTIK ================= */}
-      <section className="mx-auto grid max-w-5xl grid-cols-3 gap-4 px-5 py-14 text-center">
-        {[
-          [produk.length, "Produk Tersedia"],
-          [layanan.length, "Layanan Grooming"],
-          [daftarKategori.length - 1, "Kategori Produk"],
-        ].map(([n, label], i) => (
-          <Reveal key={label} delay={i * 120}>
-            <p className="bb-heading text-4xl font-extrabold text-[#E91E8C] md:text-6xl">
-              <CountUp ke={Math.max(n, 0)} />
-              {n > 0 && "+"}
-            </p>
-            <p className="mt-1 text-sm font-semibold text-slate-600 md:text-base">
-              {label}
-            </p>
-          </Reveal>
-        ))}
-      </section>
-
-      {/* ================= LAYANAN ================= */}
-      <section id="layanan" className="scroll-mt-20 bg-white px-5 pb-24 pt-8">
+      <section id="layanan" className="scroll-mt-20 bg-white px-5 pb-24 pt-16">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
             label="Layanan Kami"
@@ -547,7 +398,7 @@ export default function Home() {
                 Daftar layanan akan segera tersedia.
               </p>
             ) : (
-              layanan.map((l, i) => {
+              layananTampil.map((l, i) => {
                 const Ikon = IKON_LAYANAN[i % IKON_LAYANAN.length];
                 return (
                   <Reveal key={l.id_layanan} delay={(i % 3) * 120}>
@@ -561,26 +412,34 @@ export default function Home() {
                       <p className="bb-heading mt-2 text-2xl font-extrabold text-[#E91E8C]">
                         {l.harga != null ? rupiah(l.harga) : "Hubungi kami"}
                       </p>
-                      <a
-                        href={waLink(
-                          `Halo BigBoss Petshop, saya ingin booking grooming: ${l.nama_layanan}`,
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
+                      <Link
+                        to={`/booking/${l.id_layanan}`}
                         className="mt-5 inline-flex items-center gap-2 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#E91E8C]"
                       >
                         Booking sekarang <ArrowRight size={18} />
-                      </a>
+                      </Link>
                     </div>
                   </Reveal>
                 );
               })
             )}
           </div>
+
+          {!loading && layanan.length > 0 && (
+            <Reveal className="mt-12 text-center">
+              <Link
+                to="/layanan"
+                className="bb-shine inline-flex items-center gap-2 rounded-full bg-[#E91E8C] px-8 py-3.5 font-bold text-white shadow-lg shadow-pink-300/50 transition hover:-translate-y-1 hover:shadow-xl"
+              >
+                Lihat Semua Layanan <ArrowRight size={18} />
+              </Link>
+            </Reveal>
+          )}
         </div>
       </section>
 
-      {/* ================= PRODUK ================= */}
+      <VideoGrooming />
+
       <section id="produk" className="scroll-mt-20 bg-[#FFFDF0] px-5 py-24">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
@@ -589,40 +448,19 @@ export default function Home() {
             teks="Dari makanan sampai aksesoris, temukan yang kamu butuhkan di sini."
           />
 
-          {daftarKategori.length > 1 && (
-            <Reveal className="mb-10 flex flex-wrap justify-center gap-3">
-              {daftarKategori.map((k) => (
-                <button
-                  key={k}
-                  onClick={() => {
-                    setKategori(k);
-                    setSemua(false);
-                  }}
-                  className={`rounded-full px-5 py-2 text-sm font-bold transition duration-300 ${
-                    kategori === k
-                      ? "scale-105 bg-[#FFE600] text-slate-900 shadow-md"
-                      : "bg-white text-slate-600 shadow hover:-translate-y-0.5 hover:text-[#E91E8C]"
-                  }`}
-                >
-                  {k}
-                </button>
-              ))}
-            </Reveal>
-          )}
-
-          <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
             {loading ? (
-              Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} />)
-            ) : tampil.length === 0 ? (
+              Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} />)
+            ) : produkTampil.length === 0 ? (
               <p className="col-span-full text-center text-slate-500">
                 Produk akan segera tersedia.
               </p>
             ) : (
-              tampil.map((p, i) => {
+              produkTampil.map((p, i) => {
                 const habis = p.stok <= 0;
                 return (
                   <div
-                    key={`${kategori}-${p.kode_produk}`}
+                    key={p.kode_produk}
                     className="bb-pop group flex flex-col overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
                     style={{ animationDelay: `${(i % 8) * 70}ms` }}
                   >
@@ -665,16 +503,12 @@ export default function Home() {
                           Belum tersedia
                         </span>
                       ) : (
-                        <a
-                          href={waLink(
-                            `Halo BigBoss Petshop, saya ingin memesan ${p.nama_produk} (${p.kode_produk})`,
-                          )}
-                          target="_blank"
-                          rel="noreferrer"
+                        <Link
+                          to={`/pesan/${p.kode_produk}`}
                           className="bb-shine mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#E91E8C] py-2.5 text-sm font-bold text-white transition hover:bg-[#c9157a]"
                         >
                           <MessageCircle size={16} /> Pesan
-                        </a>
+                        </Link>
                       )}
                     </div>
                   </div>
@@ -683,20 +517,19 @@ export default function Home() {
             )}
           </div>
 
-          {tersaring.length > 8 && (
-            <div className="mt-10 text-center">
-              <button
-                onClick={() => setSemua(!semua)}
-                className="rounded-full border-2 border-slate-900 px-8 py-3 font-bold text-slate-900 transition hover:-translate-y-1 hover:bg-slate-900 hover:text-white"
+          {!loading && produk.length > 0 && (
+            <Reveal className="mt-12 text-center">
+              <Link
+                to="/produk"
+                className="bb-shine inline-flex items-center gap-2 rounded-full bg-[#E91E8C] px-8 py-3.5 font-bold text-white shadow-lg shadow-pink-300/50 transition hover:-translate-y-1 hover:shadow-xl"
               >
-                {semua ? "Tampilkan lebih sedikit" : "Lihat lebih banyak"}
-              </button>
-            </div>
+                Lihat Semua Produk <ArrowRight size={18} />
+              </Link>
+            </Reveal>
           )}
         </div>
       </section>
 
-      {/* ================= KEUNGGULAN ================= */}
       <section
         id="keunggulan"
         className="relative scroll-mt-20 overflow-hidden bg-slate-950 px-5 py-24"
@@ -738,7 +571,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= CARA BOOKING ================= */}
       <section className="bg-white px-5 py-24">
         <div className="mx-auto max-w-5xl">
           <SectionHeader
@@ -769,7 +601,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= CTA ================= */}
       <section className="px-5 pb-24">
         <Reveal>
           <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-[#FFE600] px-8 py-14 text-center shadow-2xl">
@@ -803,75 +634,8 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* ================= FOOTER / KONTAK ================= */}
-      <footer
-        id="kontak"
-        className="scroll-mt-20 bg-slate-950 px-5 pt-16 text-slate-300"
-      >
-        <div className="mx-auto grid max-w-7xl gap-10 pb-12 md:grid-cols-3">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#FFE600] text-slate-900">
-                <PawPrint size={24} />
-              </span>
-              <span className="leading-tight">
-                <span className="bb-heading block text-lg font-extrabold text-white">
-                  BigBoss
-                </span>
-                <span className="block text-xs font-bold tracking-widest text-[#E91E8C]">
-                  PETSHOP
-                </span>
-              </span>
-            </div>
-            <p className="mt-4 text-sm leading-relaxed">
-              Petshop dan grooming untuk hewan kesayanganmu. Produk lengkap,
-              layanan ramah.
-            </p>
-          </div>
+      <PublicFooter />
 
-          <div>
-            <h3 className="mb-4 font-bold text-white">Kontak</h3>
-            <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-3">
-                <MapPin size={18} className="mt-0.5 shrink-0 text-[#FFE600]" />
-                {INFO.alamat}
-              </li>
-              <li className="flex items-start gap-3">
-                <Clock size={18} className="mt-0.5 shrink-0 text-[#FFE600]" />
-                {INFO.jam}
-              </li>
-              <li className="flex items-start gap-3">
-                <Phone size={18} className="mt-0.5 shrink-0 text-[#FFE600]" />
-                {INFO.telepon}
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-4 font-bold text-white">Tautan</h3>
-            <ul className="space-y-2 text-sm">
-              {MENU.map((m) => (
-                <li key={m.href}>
-                  <a href={m.href} className="transition hover:text-[#FFE600]">
-                    {m.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/10 py-6 text-sm md:flex-row">
-          <p>
-            © {new Date().getFullYear()} BigBoss Petshop. Semua hak dilindungi.
-          </p>
-          <Link to="/karyawan" className="transition hover:text-[#FFE600]">
-            Login Karyawan
-          </Link>
-        </div>
-      </footer>
-
-      {/* ================= TOMBOL MENGAMBANG ================= */}
       <a
         href={waLink("Halo BigBoss Petshop, saya ingin bertanya.")}
         target="_blank"
