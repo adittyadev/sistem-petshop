@@ -91,7 +91,7 @@ export default function ProdukPublik() {
         <div className="mx-auto max-w-7xl">
           {/* Pencarian & urutan */}
           <div className="mx-auto mb-6 flex max-w-2xl flex-col gap-3 sm:flex-row">
-            <div className="flex flex-1 items-center gap-2 rounded-full bg-white px-5 py-3 shadow focus-within:ring-4 focus-within:ring-[#E91E8C]/15">
+            <div className="flex flex-1 items-center gap-2 rounded-full bg-white px-5 py-3 shadow focus-within:ring-4 focus-within:ring-[#00B2FF]/30">
               <Search size={18} className="text-slate-400" />
               <input
                 value={cari}
@@ -104,7 +104,7 @@ export default function ProdukPublik() {
               value={urut}
               onChange={(e) => setUrut(e.target.value)}
               aria-label="Urutkan produk"
-              className="rounded-full bg-white px-5 py-3 font-semibold shadow outline-none focus:ring-4 focus:ring-[#E91E8C]/15"
+              className="rounded-full bg-white px-5 py-3 font-semibold shadow outline-none focus:ring-4 focus:ring-[#00B2FF]/30"
             >
               {URUTAN.map((u) => (
                 <option key={u.nilai} value={u.nilai}>
@@ -123,8 +123,8 @@ export default function ProdukPublik() {
                   onClick={() => setKategori(k)}
                   className={`rounded-full px-5 py-2 text-sm font-bold transition duration-300 ${
                     kategori === k
-                      ? "scale-105 bg-[#FFE600] text-slate-900 shadow-md"
-                      : "bg-white text-slate-600 shadow hover:-translate-y-0.5 hover:text-[#E91E8C]"
+                      ? "scale-105 bg-[#00B2FF] text-slate-900 shadow-md"
+                      : "bg-white text-slate-600 shadow hover:-translate-y-0.5 hover:text-[#00B2FF]"
                   }`}
                 >
                   {k}
@@ -144,7 +144,7 @@ export default function ProdukPublik() {
               <p className="font-semibold text-red-600">{error}</p>
               <button
                 onClick={muatUlang}
-                className="mt-4 rounded-full bg-[#E91E8C] px-6 py-2.5 font-bold text-white"
+                className="mt-4 rounded-full bg-[#050505] px-6 py-2.5 font-bold text-white"
               >
                 Coba lagi
               </button>

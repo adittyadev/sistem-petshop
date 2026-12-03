@@ -8,15 +8,13 @@ const MENU = [
   { label: "Beranda", to: "/", end: true },
   { label: "Layanan", to: "/layanan" },
   { label: "Produk", to: "/produk" },
-  { label: "Keunggulan", to: "/#keunggulan", hash: true },
-  { label: "Kontak", to: "/#kontak", hash: true },
 ];
 
 const kelasLink = (aktif) =>
-  `relative font-semibold transition-colors hover:text-[#E91E8C] after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:bg-[#E91E8C] after:transition-all after:duration-300 ${
+  `rounded-full px-4 py-2 text-sm font-bold transition-all duration-200 ${
     aktif
-      ? "text-[#E91E8C] after:w-full"
-      : "text-slate-700 after:w-0 hover:after:w-full"
+      ? "bg-[#00B2FF] text-slate-900 shadow-sm"
+      : "text-slate-700 hover:bg-[#00B2FF]/20 hover:text-slate-900"
   }`;
 
 export default function PublicNavbar() {
@@ -39,33 +37,32 @@ export default function PublicNavbar() {
   };
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled || buka
-          ? "bg-white/85 shadow-lg backdrop-blur-md"
-          : "bg-transparent"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
+      {/* Pil utama */}
       <div
-        className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-all duration-300 ${
-          scrolled ? "h-16" : "h-20"
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full border-2 border-[#00B2FF] bg-white pl-2 pr-2 transition-all duration-300 ${
+          scrolled
+            ? "h-14 shadow-xl shadow-black/20"
+            : "h-16 shadow-lg shadow-black/10"
         }`}
       >
-        <Link to="/" className="flex items-center gap-3">
-          <span className="bb-wiggle grid h-11 w-11 place-items-center rounded-2xl bg-[#FFE600] text-slate-900 shadow-md">
-            <PawPrint size={24} />
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="bb-wiggle grid h-10 w-10 place-items-center rounded-full bg-[#00B2FF] text-slate-900">
+            <PawPrint size={21} />
           </span>
-          <span className="leading-tight">
-            <span className="bb-heading block text-lg font-extrabold text-slate-900">
+          <span className="leading-none">
+            <span className="bb-heading block text-base font-extrabold text-slate-900">
               BigBoss
             </span>
-            <span className="block text-xs font-bold tracking-widest text-[#E91E8C]">
+            <span className="block text-[10px] font-bold tracking-[0.25em] text-slate-500">
               PETSHOP
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        {/* Menu desktop */}
+        <nav className="hidden items-center gap-1 md:flex">
           {MENU.map((m) =>
             m.hash ? (
               <Link key={m.to} to={m.to} className={kelasLink(false)}>
@@ -84,23 +81,24 @@ export default function PublicNavbar() {
           )}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        {/* Akun desktop */}
+        <div className="hidden items-center gap-2 md:flex">
           {user ? (
             <>
               {akun && (
                 <Link
                   to={akun.to}
-                  className="font-semibold text-slate-700 hover:text-[#E91E8C]"
+                  className="rounded-full px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-[#00B2FF]/20"
                 >
                   {akun.label}
                 </Link>
               )}
-              <span className="text-sm font-semibold text-slate-600">
+              <span className="hidden text-sm font-semibold text-slate-500 lg:inline">
                 Halo, {user.nama_lengkap?.split(" ")[0]}
               </span>
               <button
                 onClick={keluar}
-                className="rounded-full border-2 border-slate-900 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-slate-900 hover:text-white"
+                className="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-[#00B2FF] transition hover:bg-[#00B2FF] hover:text-slate-900"
               >
                 Keluar
               </button>
@@ -109,13 +107,13 @@ export default function PublicNavbar() {
             <>
               <Link
                 to="/login"
-                className="font-semibold text-slate-700 hover:text-[#E91E8C]"
+                className="rounded-full px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-[#00B2FF]/20"
               >
                 Masuk
               </Link>
               <Link
                 to="/register"
-                className="bb-shine rounded-full bg-[#E91E8C] px-5 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:shadow-lg"
+                className="bb-shine rounded-full bg-[#00B2FF] px-5 py-2.5 text-sm font-bold text-slate-900 transition hover:-translate-y-0.5 hover:shadow-lg"
               >
                 Daftar
               </Link>
@@ -123,43 +121,45 @@ export default function PublicNavbar() {
           )}
         </div>
 
+        {/* Tombol mobile */}
         <button
           onClick={() => setBuka(!buka)}
-          className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow md:hidden"
+          className="grid h-10 w-10 place-items-center rounded-full bg-[#00B2FF] text-slate-900 md:hidden"
           aria-label="Menu"
         >
           {buka ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
+      {/* Menu mobile (kartu melayang di bawah pil) */}
       {buka && (
-        <div className="bb-fade-down border-t bg-white px-5 pb-5 md:hidden">
+        <div className="bb-fade-down mx-auto mt-2 max-w-6xl rounded-3xl border-2 border-[#00B2FF] bg-white p-3 shadow-xl md:hidden">
           {MENU.map((m) => (
             <Link
               key={m.to}
               to={m.to}
               onClick={() => setBuka(false)}
-              className="block border-b border-slate-100 py-3 font-semibold text-slate-700"
+              className="block rounded-2xl px-4 py-3 font-bold text-slate-800 transition hover:bg-[#00B2FF]/20"
             >
               {m.label}
             </Link>
           ))}
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 px-1 pt-3">
             {user ? (
               <>
                 {akun && (
                   <Link
                     to={akun.to}
                     onClick={() => setBuka(false)}
-                    className="rounded-full bg-[#FFE600] px-5 py-2 text-sm font-bold text-slate-900"
+                    className="rounded-full bg-[#00B2FF] px-5 py-2 text-sm font-bold text-slate-900"
                   >
                     {akun.label}
                   </Link>
                 )}
                 <button
                   onClick={keluar}
-                  className="rounded-full border-2 border-slate-900 px-5 py-2 text-sm font-bold text-slate-900"
+                  className="rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-[#00B2FF]"
                 >
                   Keluar
                 </button>
@@ -176,7 +176,7 @@ export default function PublicNavbar() {
                 <Link
                   to="/register"
                   onClick={() => setBuka(false)}
-                  className="rounded-full bg-[#E91E8C] px-5 py-2 text-sm font-bold text-white"
+                  className="rounded-full bg-[#00B2FF] px-5 py-2 text-sm font-bold text-slate-900"
                 >
                   Daftar
                 </Link>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import DetailGroomingModal from "./DetailGroomingModal";
 
 const API = "http://localhost:5000";
 
@@ -21,13 +22,23 @@ export default function Grooming() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("semua");
+  const [kodeDipilih, setKodeDipilih] = useState(null);
 
-  useEffect(() => {
+  const muat = () =>
     fetch(`${API}/api/grooming`)
       .then((res) => res.json())
       .then((json) => setData(json.data))
       .finally(() => setLoading(false));
+
+  useEffect(() => {
+    muat();
   }, []);
+
+  // Tutup modal lalu segarkan daftar (badge "Baru" dan status ikut diperbarui)
+  const tutupModal = () => {
+    setKodeDipilih(null);
+    muat();
+  };
 
   const menunggu = data.filter(
     (d) => d.status_pembayaran === "menunggu" && d.status !== "batal",
@@ -125,12 +136,12 @@ export default function Grooming() {
                     </span>
                   </td>
                   <td className="p-3">
-                    <Link
-                      to={`/karyawan/grooming/${g.kode_grooming}`}
-                      className="px-3 py-1 bg-blue-500 text-white rounded"
+                    <button
+                      onClick={() => setKodeDipilih(g.kode_grooming)}
+                      className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded"
                     >
                       Detail
-                    </Link>
+                    </button>
                   </td>
                 </tr>
               ))
@@ -138,6 +149,14 @@ export default function Grooming() {
           </tbody>
         </table>
       </div>
+
+      {kodeDipilih && (
+        <DetailGroomingModal
+          kode={kodeDipilih}
+          tutup={tutupModal}
+          onBerubah={muat}
+        />
+      )}
     </div>
   );
 }

@@ -14,7 +14,7 @@ export default function PublikLayout({ children }) {
   }, [pathname]);
 
   return (
-    <div className="bb-home min-h-screen overflow-x-hidden bg-[#FFFDF0] text-slate-800">
+    <div className="bb-home min-h-screen overflow-x-hidden bg-[#F2FAFF] text-slate-800">
       <PublicNavbar />
       <main>{children}</main>
       <PublicFooter />

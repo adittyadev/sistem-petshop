@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import DetailTransaksiModal from "./DetailTransaksiModal";
 
 const API = "http://localhost:5000";
 
@@ -21,13 +22,23 @@ export default function Transaksi() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("semua");
+  const [kodeDipilih, setKodeDipilih] = useState(null);
 
-  useEffect(() => {
+  const muat = () =>
     fetch(`${API}/api/transaksi`)
       .then((res) => res.json())
       .then((json) => setData(json.data))
       .finally(() => setLoading(false));
+
+  useEffect(() => {
+    muat();
   }, []);
+
+  // Tutup modal lalu segarkan daftar (badge "Baru" dan status ikut diperbarui)
+  const tutupModal = () => {
+    setKodeDipilih(null);
+    muat();
+  };
 
   const tampil =
     filter === "menunggu"
@@ -131,12 +142,12 @@ export default function Transaksi() {
                     </span>
                   </td>
                   <td className="p-3">
-                    <Link
-                      to={`/karyawan/transaksi/${t.kode_transaksi}`}
-                      className="px-3 py-1 bg-blue-500 text-white rounded"
+                    <button
+                      onClick={() => setKodeDipilih(t.kode_transaksi)}
+                      className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded"
                     >
                       Detail
-                    </Link>
+                    </button>
                   </td>
                 </tr>
               ))
@@ -144,6 +155,14 @@ export default function Transaksi() {
           </tbody>
         </table>
       </div>
+
+      {kodeDipilih && (
+        <DetailTransaksiModal
+          kode={kodeDipilih}
+          tutup={tutupModal}
+          onBerubah={muat}
+        />
+      )}
     </div>
   );
 }

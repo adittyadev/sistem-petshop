@@ -1,5 +1,6 @@
 import { MessageCircle } from "lucide-react";
-import { API, rupiah, waLink } from "../../lib/publik";
+import { API, rupiah } from "../../lib/publik";
+import { Link } from "react-router-dom";
 
 export default function ProdukCard({ produk: p, delay = 0 }) {
   const habis = p.stok <= 0;
@@ -9,7 +10,7 @@ export default function ProdukCard({ produk: p, delay = 0 }) {
       className="bb-pop group flex flex-col overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-yellow-100 to-pink-100">
+      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-sky-100 to-blue-100">
         {p.foto ? (
           <img
             src={`${API}/uploads/produk/${p.foto}`}
@@ -24,7 +25,7 @@ export default function ProdukCard({ produk: p, delay = 0 }) {
         )}
 
         {p.kategori && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#E91E8C] shadow">
+          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#0077C8] shadow">
             {p.kategori}
           </span>
         )}
@@ -40,7 +41,7 @@ export default function ProdukCard({ produk: p, delay = 0 }) {
         <h3 className="line-clamp-2 font-bold text-slate-900">
           {p.nama_produk}
         </h3>
-        <p className="bb-heading mt-1 text-lg font-extrabold text-[#E91E8C]">
+        <p className="bb-heading mt-1 text-lg font-extrabold text-[#0077C8]">
           {p.harga != null ? rupiah(p.harga) : "Hubungi kami"}
         </p>
         {!habis && (
@@ -53,16 +54,12 @@ export default function ProdukCard({ produk: p, delay = 0 }) {
               Belum tersedia
             </span>
           ) : (
-            <a
-              href={waLink(
-                `Halo BigBoss Petshop, saya ingin memesan ${p.nama_produk} (${p.kode_produk})`,
-              )}
-              target="_blank"
-              rel="noreferrer"
-              className="bb-shine flex items-center justify-center gap-2 rounded-xl bg-[#E91E8C] py-2.5 text-sm font-bold text-white transition hover:bg-[#c9157a]"
+            <Link
+              to={`/pesan/${p.kode_produk}`}
+              className="bb-shine mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#050505] py-2.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
             >
               <MessageCircle size={16} /> Pesan
-            </a>
+            </Link>
           )}
         </div>
       </div>

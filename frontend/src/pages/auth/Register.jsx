@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { User, Mail, AtSign, Phone, MapPin } from "lucide-react";
 import AuthLayout, { Field, PasswordField } from "./AuthLayout";
-import { getToken, getUser, simpanSesi, halamanAwal } from "../../lib/auth";
+import LoadingMasuk, { DURASI_LOADING } from "./LoadingMasuk";
+import { getToken, getUser, simpanSesi } from "../../lib/auth";
 
 const API = "http://localhost:5000";
 
@@ -19,9 +20,12 @@ export default function Register() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pindah, setPindah] = useState(false);
+  const [nama, setNama] = useState("");
 
-  if (getToken() && getUser()) {
-    return <Navigate to={halamanAwal(getUser().role)} replace />;
+  // Sudah login: arahkan, kecuali sedang animasi loading setelah daftar
+  if (!pindah && getToken() && getUser()) {
+    return <Navigate to="/" replace />;
   }
 
   const handleChange = (e) =>
@@ -52,111 +56,133 @@ export default function Register() {
       });
       const json = await res.json();
 
-      if (!json.success) return setError(json.message);
+      if (!json.success) {
+        setError(json.message);
+        setLoading(false);
+        return;
+      }
 
+      setNama(json.user.nama_lengkap?.split(" ")[0] || "");
+      setPindah(true);
       simpanSesi(json.token, json.user);
+
+      await new Promise((r) => setTimeout(r, DURASI_LOADING));
       navigate("/", { replace: true });
     } catch (err) {
       console.error(err);
       setError("Gagal menghubungi server. Pastikan backend sudah berjalan.");
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <AuthLayout
-      judul="Buat Akun Baru"
-      subjudul="Daftar gratis dan nikmati layanan BigBoss Petshop."
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <p className="bb-pop rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
-            {error}
-          </p>
-        )}
+    <>
+      {pindah && (
+        <LoadingMasuk
+          judul={`Akun berhasil dibuat${nama ? `, ${nama}` : ""}!`}
+          teks="Menyiapkan akunmu..."
+        />
+      )}
 
-        <Field
-          ikon={User}
-          name="nama_lengkap"
-          placeholder="Nama lengkap"
-          maxLength={100}
-          autoComplete="name"
-          value={form.nama_lengkap}
-          onChange={handleChange}
-          required
-        />
-        <Field
-          ikon={Mail}
-          type="email"
-          name="email"
-          placeholder="Email"
-          maxLength={100}
-          autoComplete="email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <Field
-          ikon={AtSign}
-          name="username"
-          placeholder="Username"
-          maxLength={50}
-          autoComplete="username"
-          value={form.username}
-          onChange={handleChange}
-          required
-        />
-        <Field
-          ikon={Phone}
-          name="no_hp"
-          placeholder="No. HP (opsional)"
-          maxLength={20}
-          autoComplete="tel"
-          value={form.no_hp}
-          onChange={handleChange}
-        />
-        <Field
-          ikon={MapPin}
-          name="alamat"
-          placeholder="Alamat (opsional, maks. 60 karakter)"
-          maxLength={60}
-          value={form.alamat}
-          onChange={handleChange}
-        />
-        <PasswordField
-          name="password"
-          placeholder="Password (minimal 8 karakter)"
-          autoComplete="new-password"
-          minLength={8}
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
-        <PasswordField
-          name="konfirmasi"
-          placeholder="Ulangi password"
-          autoComplete="new-password"
-          value={form.konfirmasi}
-          onChange={handleChange}
-          required
-        />
+      <AuthLayout
+        judul="Buat Akun Baru"
+        subjudul="Daftar gratis dan nikmati layanan BigBoss Petshop."
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <p className="bb-pop rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
+              {error}
+            </p>
+          )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="bb-shine w-full rounded-xl bg-[#E91E8C] py-3.5 font-bold text-white shadow-lg shadow-pink-300/50 transition hover:-translate-y-0.5 hover:shadow-xl disabled:opacity-60"
-        >
-          {loading ? "Memproses..." : "Daftar"}
-        </button>
-      </form>
+          <Field
+            ikon={User}
+            name="nama_lengkap"
+            placeholder="Nama lengkap"
+            maxLength={100}
+            autoComplete="name"
+            value={form.nama_lengkap}
+            onChange={handleChange}
+            required
+          />
+          <Field
+            ikon={Mail}
+            type="email"
+            name="email"
+            placeholder="Email"
+            maxLength={100}
+            autoComplete="email"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+          <Field
+            ikon={AtSign}
+            name="username"
+            placeholder="Username"
+            maxLength={50}
+            autoComplete="username"
+            value={form.username}
+            onChange={handleChange}
+            required
+          />
+          <Field
+            ikon={Phone}
+            name="no_hp"
+            placeholder="No. HP (opsional)"
+            maxLength={20}
+            autoComplete="tel"
+            value={form.no_hp}
+            onChange={handleChange}
+          />
+          <Field
+            ikon={MapPin}
+            name="alamat"
+            placeholder="Alamat (opsional, maks. 60 karakter)"
+            maxLength={60}
+            value={form.alamat}
+            onChange={handleChange}
+          />
+          <PasswordField
+            name="password"
+            placeholder="Password (minimal 8 karakter)"
+            autoComplete="new-password"
+            minLength={8}
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+          <PasswordField
+            name="konfirmasi"
+            placeholder="Ulangi password"
+            autoComplete="new-password"
+            value={form.konfirmasi}
+            onChange={handleChange}
+            required
+          />
 
-      <p className="mt-6 text-center text-slate-600">
-        Sudah punya akun?{" "}
-        <Link to="/login" className="font-bold text-[#E91E8C] hover:underline">
-          Masuk
-        </Link>
-      </p>
-    </AuthLayout>
+          <button
+            type="submit"
+            disabled={loading}
+            className="bb-shine flex w-full items-center justify-center gap-2 rounded-xl bg-[#050505] py-3.5 font-bold text-white shadow-lg shadow-[#00B2FF]/30 transition hover:-translate-y-0.5 hover:bg-[#00B2FF] hover:text-black hover:shadow-xl disabled:opacity-60"
+          >
+            {loading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            )}
+            {loading ? "Memproses..." : "Daftar"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-slate-600">
+          Sudah punya akun?{" "}
+          <Link
+            to="/login"
+            className="font-bold text-[#0077C8] hover:underline"
+          >
+            Masuk
+          </Link>
+        </p>
+      </AuthLayout>
+    </>
   );
 }

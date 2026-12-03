@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { hapusSesi, getUser } from "../lib/auth";
+import { konfirmasi, toast } from "../lib/alert";
 
 const menuGroups = [
   {
@@ -109,10 +110,19 @@ function Sidebar() {
         ? menuGroups.filter((g) => g.label === "Laporan")
         : menuGroups;
 
-  const keluar = () => {
-    if (!confirm("Yakin ingin keluar?")) return;
+  const keluar = async () => {
+    const ya = await konfirmasi({
+      judul: "Keluar dari akun?",
+      teks: "Kamu harus masuk lagi untuk mengakses panel ini.",
+      ya: "Ya, keluar",
+      batal: "Batal",
+      ikon: "question",
+    });
+    if (!ya) return;
+
     hapusSesi();
     navigate("/login", { replace: true });
+    toast("Berhasil keluar");
   };
 
   return (

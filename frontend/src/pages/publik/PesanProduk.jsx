@@ -34,7 +34,7 @@ const METODE = [
 function FotoProduk({ p, className }) {
   return (
     <div
-      className={`shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-yellow-100 to-pink-100 ${className}`}
+      className={`shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-sky-100 to-blue-100 ${className}`}
     >
       {p.foto ? (
         <img
@@ -188,7 +188,7 @@ export default function PesanProduk() {
         <div className="mx-auto max-w-5xl">
           <Link
             to="/produk"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#E91E8C]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#00B2FF]"
           >
             <ArrowLeft size={16} /> Kembali ke produk
           </Link>
@@ -214,7 +214,7 @@ export default function PesanProduk() {
                     <button
                       type="button"
                       onClick={bukaPilihProduk}
-                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#E91E8C] px-4 py-1.5 text-sm font-bold text-[#E91E8C] transition hover:bg-[#E91E8C] hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0077C8] px-4 py-1.5 text-sm font-bold text-[#0077C8] transition hover:bg-[#00B2FF] hover:text-white"
                     >
                       <Plus size={16} /> Tambah produk lain
                     </button>
@@ -244,7 +244,7 @@ export default function PesanProduk() {
                             <p className="line-clamp-2 font-bold text-slate-900">
                               {p.nama_produk}
                             </p>
-                            <p className="bb-heading font-extrabold text-[#E91E8C]">
+                            <p className="bb-heading font-extrabold text-[#0077C8]">
                               {rupiah(p.harga)}
                             </p>
                             <p className="text-xs text-slate-500">
@@ -306,20 +306,20 @@ export default function PesanProduk() {
                           onClick={() => pilihMetode(m.kode)}
                           className={`flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition ${
                             aktif
-                              ? "border-[#E91E8C] bg-pink-50"
+                              ? "border-[#0077C8] bg-sky-50"
                               : "border-slate-200 hover:border-slate-300"
                           }`}
                         >
                           <span
                             className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
-                              aktif ? "border-[#E91E8C]" : "border-slate-300"
+                              aktif ? "border-[#0077C8]" : "border-slate-300"
                             }`}
                           >
                             {aktif && (
-                              <span className="h-2.5 w-2.5 rounded-full bg-[#E91E8C]" />
+                              <span className="h-2.5 w-2.5 rounded-full bg-[#050505]" />
                             )}
                           </span>
-                          <Ikon size={22} className="text-[#E91E8C]" />
+                          <Ikon size={22} className="text-[#0077C8]" />
                           <span className="flex-1 leading-tight">
                             <span className="block font-bold text-slate-900">
                               {m.nama}
@@ -342,7 +342,7 @@ export default function PesanProduk() {
               </div>
 
               <aside className="md:col-span-2">
-                <div className="sticky top-24 rounded-3xl border-2 border-[#FFE600] bg-[#FFFDF0] p-7 shadow-md">
+                <div className="sticky top-24 rounded-3xl border-2 border-[#00B2FF] bg-[#F2FAFF] p-7 shadow-md">
                   <h2 className="mb-4 text-lg font-bold text-slate-900">
                     Ringkasan
                   </h2>
@@ -382,7 +382,7 @@ export default function PesanProduk() {
 
                   <div className="mt-5 flex items-center justify-between border-t pt-4">
                     <span className="font-semibold text-slate-600">Total</span>
-                    <span className="bb-heading text-2xl font-extrabold text-[#E91E8C]">
+                    <span className="bb-heading text-2xl font-extrabold text-[#0077C8]">
                       {total}
                     </span>
                   </div>
@@ -395,7 +395,7 @@ export default function PesanProduk() {
 
                   <button
                     disabled={kirim || items.length === 0}
-                    className="bb-shine mt-6 w-full rounded-full bg-[#E91E8C] py-3.5 font-bold text-white shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="bb-shine mt-6 w-full rounded-full bg-[#050505] py-3.5 font-bold text-white shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {kirim ? "Memproses..." : "Konfirmasi Pesanan"}
                   </button>
@@ -460,7 +460,7 @@ export default function PesanProduk() {
                         <p className="line-clamp-1 text-sm font-bold text-slate-900">
                           {p.nama_produk}
                         </p>
-                        <p className="bb-heading text-sm font-extrabold text-[#E91E8C]">
+                        <p className="bb-heading text-sm font-extrabold text-[#0077C8]">
                           {rupiah(p.harga)}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -471,7 +471,7 @@ export default function PesanProduk() {
                         type="button"
                         disabled={habis}
                         onClick={() => tambahItem(p)}
-                        className="rounded-full bg-[#E91E8C] px-4 py-1.5 text-sm font-bold text-white transition hover:bg-[#c9157a] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                        className="rounded-full bg-[#050505] px-4 py-1.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                       >
                         {habis ? "Habis" : "Tambah"}
                       </button>

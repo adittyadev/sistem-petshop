@@ -1,0 +1,284 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap");
+
+.bb-home {
+  font-family: "Nunito", system-ui, sans-serif;
+}
+.bb-home h1,
+.bb-home h2,
+.bb-home h3,
+.bb-heading {
+  font-family: "Poppins", "Nunito", system-ui, sans-serif;
+}
+
+/* Muncul saat di-scroll */
+.bb-reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bb-reveal.bb-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Animasi masuk */
+@keyframes bb-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bb-fade-up {
+  animation: bb-fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes bb-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bb-fade-down {
+  animation: bb-fade-down 0.25s ease-out;
+}
+
+@keyframes bb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bb-pop {
+  animation: bb-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Melayang */
+@keyframes bb-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(3deg);
+  }
+}
+.bb-float {
+  animation: bb-float 5s ease-in-out infinite;
+}
+.bb-float-slow {
+  animation: bb-float 7s ease-in-out infinite;
+}
+
+/* Berputar pelan */
+@keyframes bb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bb-spin-slow {
+  animation: bb-spin 30s linear infinite;
+}
+
+/* Blob bergerak */
+@keyframes bb-blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -20px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.95);
+  }
+}
+.bb-blob {
+  animation: bb-blob 14s ease-in-out infinite;
+}
+
+/* Marquee */
+@keyframes bb-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.bb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: bb-marquee 28s linear infinite;
+}
+.bb-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Goyang */
+@keyframes bb-wiggle {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+.bb-wiggle {
+  animation: bb-wiggle 2.5s ease-in-out infinite;
+}
+
+/* Kilau pada tombol */
+.bb-shine {
+  position: relative;
+  overflow: hidden;
+}
+.bb-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+.bb-shine:hover::after {
+  transform: translateX(120%);
+}
+
+.bb-underline {
+  background-image: linear-gradient(
+    transparent 62%,
+    #00b2ff 62%,
+    #00b2ff 92%,
+    transparent 92%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-home *,
+  .bb-home *::before,
+  .bb-home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bb-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bb-hero-cat {
+  translate: calc(var(--mx, 0) * 28px) calc(var(--my, 0) * 14px);
+  transition: translate 0.2s ease-out;
+}
+.bb-hero-text {
+  translate: calc(var(--mx, 0) * -18px) 0;
+  transition: translate 0.2s ease-out;
+}
+
+/* Huruf naik satu per satu */
+@keyframes bb-letter-up {
+  from {
+    opacity: 0;
+    transform: translateY(80px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bb-letter {
+  animation: bb-letter-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Kucing masuk lalu melayang pelan */
+@keyframes bb-cat-in {
+  from {
+    opacity: 0;
+    transform: translateY(120px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bb-cat-in {
+  animation: bb-cat-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s backwards;
+}
+@keyframes bb-cat-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(1deg);
+  }
+}
+.bb-cat-float {
+  animation: bb-cat-float 5s ease-in-out infinite;
+}
+
+/* Animasi bagian tubuh kucing SVG */
+@keyframes bb-wag {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+.bb-tail {
+  transform-origin: 285px 440px;
+  animation: bb-wag 2.2s ease-in-out infinite;
+}
+
+@keyframes bb-tilt {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+.bb-head {
+  transform-origin: 200px 310px;
+  animation: bb-tilt 4s ease-in-out infinite;
+}
+
+@keyframes bb-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+.bb-blink {
+  transform-origin: 200px 208px;
+  animation: bb-blink 4.5s infinite;
+}
+
+.bb-home ::selection {
+  background: #00b2ff;
+  color: #000;
+}

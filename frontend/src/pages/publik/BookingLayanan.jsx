@@ -31,7 +31,7 @@ const METODE = [
 ];
 
 const input =
-  "w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 outline-none focus:border-[#E91E8C]";
+  "w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 outline-none focus:border-[#00B2FF]";
 
 export default function BookingLayanan() {
   const { id } = useParams();
@@ -151,7 +151,7 @@ export default function BookingLayanan() {
         <div className="mx-auto max-w-5xl">
           <Link
             to="/layanan"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#E91E8C]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#00B2FF]"
           >
             <ArrowLeft size={16} /> Kembali ke layanan
           </Link>
@@ -201,20 +201,20 @@ export default function BookingLayanan() {
                           onClick={() => pilihMetode(m.kode)}
                           className={`flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition ${
                             aktif
-                              ? "border-[#E91E8C] bg-pink-50"
+                              ? "border-[#0077C8] bg-sky-50"
                               : "border-slate-200 hover:border-slate-300"
                           }`}
                         >
                           <span
                             className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
-                              aktif ? "border-[#E91E8C]" : "border-slate-300"
+                              aktif ? "border-[#0077C8]" : "border-slate-300"
                             }`}
                           >
                             {aktif && (
-                              <span className="h-2.5 w-2.5 rounded-full bg-[#E91E8C]" />
+                              <span className="h-2.5 w-2.5 rounded-full bg-[#050505]" />
                             )}
                           </span>
-                          <Ikon size={22} className="text-[#E91E8C]" />
+                          <Ikon size={22} className="text-[#0077C8]" />
                           <span className="flex-1 leading-tight">
                             <span className="block font-bold text-slate-900">
                               {m.nama}
@@ -237,12 +237,12 @@ export default function BookingLayanan() {
               </div>
 
               <aside className="md:col-span-2">
-                <div className="sticky top-24 rounded-3xl border-2 border-[#FFE600] bg-[#FFFDF0] p-7 shadow-md">
+                <div className="sticky top-24 rounded-3xl border-2 border-[#00B2FF] bg-[#F2FAFF] p-7 shadow-md">
                   <h2 className="mb-4 text-lg font-bold text-slate-900">
                     Ringkasan
                   </h2>
                   <div className="flex items-center gap-3">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#FFE600]">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#00B2FF]">
                       <Scissors size={22} />
                     </span>
                     <p className="font-bold text-slate-900">
@@ -259,7 +259,7 @@ export default function BookingLayanan() {
                   </dl>
                   <div className="mt-5 flex items-center justify-between border-t pt-4">
                     <span className="font-semibold text-slate-600">Total</span>
-                    <span className="bb-heading text-2xl font-extrabold text-[#E91E8C]">
+                    <span className="bb-heading text-2xl font-extrabold text-[#0077C8]">
                       {total}
                     </span>
                   </div>
@@ -272,7 +272,7 @@ export default function BookingLayanan() {
 
                   <button
                     disabled={kirim}
-                    className="bb-shine mt-6 w-full rounded-full bg-[#E91E8C] py-3.5 font-bold text-white shadow-lg transition hover:-translate-y-0.5 disabled:opacity-60"
+                    className="bb-shine mt-6 w-full rounded-full bg-[#050505] py-3.5 font-bold text-white shadow-lg transition hover:-translate-y-0.5 disabled:opacity-60"
                   >
                     {kirim ? "Memproses..." : "Konfirmasi Booking"}
                   </button>
@@ -309,7 +309,7 @@ export default function BookingLayanan() {
               Scan kode di bawah, lalu unggah bukti pembayaran.
             </p>
 
-            <div className="mt-4 rounded-2xl border-2 border-dashed border-[#E91E8C]/40 bg-[#FFFDF0] p-3">
+            <div className="mt-4 rounded-2xl border-2 border-dashed border-[#00B2FF]/50 bg-[#F2FAFF] p-3">
               <img
                 src={QRIS_SRC}
                 alt="QRIS BigBoss Petshop"
@@ -319,7 +319,7 @@ export default function BookingLayanan() {
 
             <p className="mt-3 text-center text-sm text-slate-600">
               Total bayar{" "}
-              <span className="bb-heading text-lg font-extrabold text-[#E91E8C]">
+              <span className="bb-heading text-lg font-extrabold text-[#0077C8]">
                 {total}
               </span>
             </p>
@@ -335,7 +335,7 @@ export default function BookingLayanan() {
                   className="max-h-48 w-full rounded-xl border object-contain"
                 />
               ) : (
-                <span className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-6 text-sm font-semibold text-slate-500 hover:border-[#E91E8C] hover:text-[#E91E8C]">
+                <span className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-6 text-sm font-semibold text-slate-500 hover:border-[#00B2FF] hover:text-[#00B2FF]">
                   <Upload size={18} /> Pilih gambar (maks. 2 MB)
                 </span>
               )}
@@ -361,7 +361,7 @@ export default function BookingLayanan() {
               type="button"
               disabled={!bukti}
               onClick={() => setModalQris(false)}
-              className="mt-5 w-full rounded-full bg-[#E91E8C] py-3 font-bold text-white transition hover:bg-[#c9157a] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 w-full rounded-full bg-[#050505] py-3 font-bold text-white transition hover:bg-[#00B2FF] hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
             >
               Simpan Bukti
             </button>

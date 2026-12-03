@@ -20,11 +20,11 @@ import PublicFooter from "../../components/publik/PublicFooter";
 import { API, rupiah, waLink } from "../../lib/publik";
 
 const MARQUEE = [
-  "✂️ Grooming Profesional",
-  "🦴 Makanan Hewan",
-  "🛍️ Aksesoris Lucu",
-  "💊 Obat & Vitamin",
-  "🐾 Pelayanan Ramah",
+  "Grooming Profesional",
+  "Makanan Hewan",
+  "Aksesoris Lucu",
+  "Obat & Vitamin",
+  "Pelayanan Ramah",
 ];
 
 const IKON_LAYANAN = [Scissors, Sparkles, Droplets, Heart, Smile, Star];
@@ -104,14 +104,240 @@ function Reveal({ children, delay = 0, className = "" }) {
   );
 }
 
+const HURUF_BESAR = "BIGBOSS".split("");
+
+function KucingSVG() {
+  return (
+    <svg
+      viewBox="0 0 400 500"
+      className="h-full w-auto drop-shadow-[0_0_40px_rgba(0,178,255,0.35)]"
+      role="img"
+      aria-label="Kucing BigBoss Petshop"
+    >
+      {/* Ekor */}
+      <g className="bb-tail">
+        <path
+          d="M285 440 C385 440 400 340 355 285"
+          fill="none"
+          stroke="#F59E0B"
+          strokeWidth="34"
+          strokeLinecap="round"
+        />
+        <path
+          d="M285 440 C385 440 400 340 355 285"
+          fill="none"
+          stroke="#B45309"
+          strokeWidth="34"
+          strokeLinecap="round"
+          strokeDasharray="14 46"
+          opacity="0.5"
+        />
+        <circle cx="355" cy="285" r="17" fill="#FEF3C7" />
+      </g>
+
+      {/* Badan */}
+      <path
+        d="M105 500 C85 380 130 300 200 300 C270 300 315 380 295 500 Z"
+        fill="#F59E0B"
+      />
+      <ellipse cx="200" cy="435" rx="52" ry="72" fill="#FEF3C7" />
+      <rect x="130" y="448" width="48" height="52" rx="24" fill="#FEF3C7" />
+      <rect x="222" y="448" width="48" height="52" rx="24" fill="#FEF3C7" />
+
+      {/* Kepala (miring pelan) */}
+      <g className="bb-head">
+        {/* Telinga */}
+        <path d="M98 165 L92 62 L175 120 Z" fill="#F59E0B" />
+        <path d="M112 142 L108 96 L150 123 Z" fill="#F9A8D4" />
+        <path d="M302 165 L308 62 L225 120 Z" fill="#F59E0B" />
+        <path d="M288 142 L292 96 L250 123 Z" fill="#F9A8D4" />
+
+        <ellipse cx="200" cy="215" rx="118" ry="100" fill="#F59E0B" />
+
+        {/* Belang dahi */}
+        <path
+          d="M200 118 V152"
+          stroke="#B45309"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M168 125 L176 152"
+          stroke="#B45309"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M232 125 L224 152"
+          stroke="#B45309"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+
+        {/* Moncong */}
+        <ellipse cx="200" cy="258" rx="50" ry="34" fill="#FEF3C7" />
+
+        {/* Mata (berkedip) */}
+        <g className="bb-blink">
+          <ellipse cx="152" cy="205" rx="19" ry="23" fill="#fff" />
+          <ellipse cx="248" cy="205" rx="19" ry="23" fill="#fff" />
+          <ellipse cx="152" cy="208" rx="10" ry="17" fill="#0f172a" />
+          <ellipse cx="248" cy="208" rx="10" ry="17" fill="#0f172a" />
+          <circle cx="156" cy="201" r="4" fill="#fff" />
+          <circle cx="252" cy="201" r="4" fill="#fff" />
+        </g>
+
+        {/* Hidung & mulut */}
+        <path d="M188 240 H212 L200 254 Z" fill="#00B2FF" />
+        <path
+          d="M200 254 V262 M200 262 Q186 274 172 264 M200 262 Q214 274 228 264"
+          fill="none"
+          stroke="#7C2D12"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+
+        {/* Kumis */}
+        <g
+          stroke="#7C2D12"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          opacity="0.7"
+        >
+          <path d="M145 255 L88 246" />
+          <path d="M145 265 L90 272" />
+          <path d="M255 255 L312 246" />
+          <path d="M255 265 L310 272" />
+        </g>
+      </g>
+
+      {/* Kolar */}
+      <path
+        d="M122 312 Q200 358 278 312"
+        fill="none"
+        stroke="#00B2FF"
+        strokeWidth="16"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="200"
+        cy="347"
+        r="14"
+        fill="#00B2FF"
+        stroke="#B45309"
+        strokeWidth="3"
+      />
+    </svg>
+  );
+}
+
+function HeroKucing() {
+  const ref = useRef(null);
+
+  const onMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty(
+      "--mx",
+      ((e.clientX - r.left) / r.width - 0.5).toFixed(3),
+    );
+    el.style.setProperty(
+      "--my",
+      ((e.clientY - r.top) / r.height - 0.5).toFixed(3),
+    );
+  };
+
+  return (
+    <section
+      id="beranda"
+      ref={ref}
+      onMouseMove={onMove}
+      className="relative min-h-screen overflow-hidden bg-[#050505]"
+    >
+      {/* Blob latar biru */}
+      <div className="bb-blob pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-[#00B2FF]/30 blur-3xl" />
+      <div
+        className="bb-blob pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-[#0066FF]/30 blur-3xl"
+        style={{ animationDelay: "-6s" }}
+      />
+
+      {/* Garis grid halus */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+        }}
+      />
+
+      {/* Teks raksasa (di belakang kucing) */}
+      <div className="bb-hero-text pointer-events-none absolute inset-x-0 bottom-[20%] z-0 flex select-none justify-center">
+        <h1
+          aria-label="BigBoss Petshop"
+          className="flex font-black leading-none tracking-tighter text-[#00B2FF]"
+          style={{
+            fontSize: "clamp(4rem, 17vw, 19rem)",
+            textShadow: "0 0 60px rgba(0,178,255,0.45)",
+          }}
+        >
+          {HURUF_BESAR.map((h, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="bb-letter inline-block"
+              style={{ animationDelay: `${0.15 + i * 0.09}s` }}
+            >
+              {h}
+            </span>
+          ))}
+        </h1>
+      </div>
+
+      {/* Angka outline */}
+      <span
+        aria-hidden="true"
+        className="bb-fade-up pointer-events-none absolute right-5 top-28 z-0 select-none text-7xl font-black text-transparent md:right-16 md:text-9xl"
+        style={{ WebkitTextStroke: "2px #ffffff", animationDelay: "0.9s" }}
+      >
+        BB
+      </span>
+
+      {/* Kucing */}
+      <div className="bb-hero-cat pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-[62%] justify-center md:h-[74%]">
+        <div className="bb-cat-in h-full">
+          <div className="bb-cat-float h-full">
+            <KucingSVG />
+          </div>
+        </div>
+      </div>
+
+      {/* Teks kiri atas */}
+      <div className="bb-fade-up absolute left-5 top-28 z-20 max-w-[15rem] md:left-12 md:top-32 md:max-w-xs">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#00B2FF] px-3 py-1 text-xs font-bold text-black">
+          <Sparkles size={14} /> Petshop &amp; Grooming di Padang
+        </span>
+        <p className="mt-4 text-lg font-extrabold uppercase leading-snug text-white md:text-2xl">
+          Rawat si bulu dengan sepenuh hati.
+        </p>
+        <p className="mt-2 text-sm font-semibold text-slate-300">
+          Grooming, makanan, aksesoris &amp; perlengkapan hewan.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function SectionHeader({ label, judul, teks, terang = false }) {
   return (
     <Reveal className="mx-auto mb-12 max-w-2xl text-center">
       <span
         className={`inline-block rounded-full px-4 py-1.5 text-sm font-bold ${
           terang
-            ? "bg-white/10 text-[#FFE600]"
-            : "bg-[#FFE600]/40 text-slate-900"
+            ? "bg-white/10 text-[#00B2FF]"
+            : "bg-[#00B2FF]/20 text-slate-900"
         }`}
       >
         {label}
@@ -159,7 +385,7 @@ function VideoGrooming() {
       <div className="mx-auto max-w-4xl">
         <Reveal delay={150}>
           <div className="relative">
-            <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] bg-[#FFE600]" />
+            <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] bg-[#00B2FF]" />
 
             <div
               ref={ref}
@@ -183,7 +409,7 @@ function VideoGrooming() {
             </div>
 
             <div className="bb-float absolute -left-4 -top-4 flex items-center gap-2 rounded-2xl bg-white px-4 py-2 text-sm font-bold text-slate-900 shadow-xl">
-              <Scissors size={16} className="text-[#E91E8C]" /> Grooming
+              <Scissors size={16} className="text-[#0077C8]" /> Grooming
             </div>
           </div>
         </Reveal>
@@ -229,7 +455,6 @@ export default function Home() {
     };
   }, []);
 
-  // Datang dari halaman lain (mis. /produk -> "/#kontak"): scroll ke bagian tujuan
   useEffect(() => {
     if (!hash) {
       window.scrollTo(0, 0);
@@ -239,7 +464,6 @@ export default function Home() {
     if (el) el.scrollIntoView();
   }, [hash]);
 
-  // Beranda hanya menampilkan 3 teratas, selengkapnya ada di /layanan dan /produk
   const layananTampil = layanan.slice(0, JUMLAH_BERANDA);
   const produkTampil = produk.slice(0, JUMLAH_BERANDA);
 
@@ -247,148 +471,24 @@ export default function Home() {
     <div className="bb-home overflow-x-hidden bg-white text-slate-800">
       <Navbar />
 
-      <section
-        id="beranda"
-        className="relative overflow-hidden bg-[#FFFDF0] pb-24 pt-28 md:pb-32 md:pt-36"
-      >
-        <div className="bb-blob pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#FFE600]/50 blur-3xl" />
-        <div
-          className="bb-blob pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-[#E91E8C]/25 blur-3xl"
-          style={{ animationDelay: "-6s" }}
-        />
+      <HeroKucing />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 md:grid-cols-2">
-          <div>
-            <span className="bb-fade-up inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#E91E8C] shadow">
-              <Sparkles size={16} /> Petshop &amp; Grooming di Padang
-            </span>
-
-            <h1
-              className="bb-fade-up mt-6 text-4xl font-extrabold leading-tight text-slate-900 md:text-6xl"
-              style={{ animationDelay: "0.15s" }}
-            >
-              Rawat Si Bulu dengan{" "}
-              <span className="bb-underline text-[#E91E8C]">Sepenuh Hati</span>
-            </h1>
-
-            <p
-              className="bb-fade-up mt-6 max-w-xl text-lg text-slate-600"
-              style={{ animationDelay: "0.3s" }}
-            >
-              Grooming profesional, makanan, aksesoris, dan perlengkapan hewan
-              kesayangan. Semua ada di BigBoss Petshop.
-            </p>
-
-            <div
-              className="bb-fade-up mt-8 flex flex-wrap gap-4"
-              style={{ animationDelay: "0.45s" }}
-            >
-              <a
-                href="#layanan"
-                className="bb-shine inline-flex items-center gap-2 rounded-full bg-[#E91E8C] px-7 py-3.5 font-bold text-white shadow-lg shadow-pink-300/50 transition hover:-translate-y-1 hover:shadow-xl"
-              >
-                Booking Grooming <ArrowRight size={18} />
-              </a>
-              <a
-                href="#produk"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-slate-900 px-7 py-3.5 font-bold text-slate-900 transition hover:-translate-y-1 hover:bg-slate-900 hover:text-white"
-              >
-                Lihat Produk
-              </a>
-            </div>
-
-            <div
-              className="bb-fade-up mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-600"
-              style={{ animationDelay: "0.6s" }}
-            >
-              <span>✅ Produk lengkap</span>
-              <span>✅ Grooming profesional</span>
-              <span>✅ Harga jelas</span>
-            </div>
-          </div>
-
-          <div
-            className="bb-fade-up relative mx-auto aspect-square w-full max-w-md"
-            style={{ animationDelay: "0.3s" }}
-          >
-            <div className="absolute inset-6 rounded-full bg-gradient-to-br from-[#FFE600] to-[#FFB800] shadow-2xl" />
-            <div className="bb-spin-slow absolute inset-0 rounded-full border-2 border-dashed border-[#E91E8C]/50" />
-
-            <div className="absolute inset-0 grid place-items-center">
-              <span className="bb-float select-none text-[9rem] drop-shadow-xl md:text-[11rem]">
-                🐶
-              </span>
-            </div>
-
+      <div className="-mx-4 -rotate-1 bg-[#00B2FF] py-4 shadow-lg shadow-[#00B2FF]/30">
+        <div className="bb-marquee-track">
+          {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((t, i) => (
             <span
-              className="bb-float-slow absolute right-0 top-10 grid h-20 w-20 select-none place-items-center rounded-full bg-white text-5xl shadow-xl"
-              style={{ animationDelay: "-2s" }}
+              key={i}
+              className="bb-heading mx-8 whitespace-nowrap text-lg font-extrabold text-black"
             >
-              🐱
+              {t}
             </span>
-            <span className="bb-float absolute bottom-16 left-2 grid h-16 w-16 select-none place-items-center rounded-full bg-white text-4xl shadow-xl">
-              🦴
-            </span>
-            <span
-              className="bb-float-slow absolute bottom-0 left-[38%] grid h-14 w-14 select-none place-items-center rounded-full bg-white text-3xl shadow-xl"
-              style={{ animationDelay: "-4s" }}
-            >
-              🐟
-            </span>
-
-            <div
-              className="bb-float absolute -left-2 top-8 flex items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-xl backdrop-blur"
-              style={{ animationDelay: "-1s" }}
-            >
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E91E8C] text-white">
-                <Scissors size={20} />
-              </span>
-              <span className="leading-tight">
-                <span className="block font-bold text-slate-900">Grooming</span>
-                <span className="block text-xs text-slate-500">
-                  Profesional
-                </span>
-              </span>
-            </div>
-
-            <div
-              className="bb-float-slow absolute -right-2 bottom-24 flex items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-xl backdrop-blur"
-              style={{ animationDelay: "-3s" }}
-            >
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFE600] text-slate-900">
-                <Package size={20} />
-              </span>
-              <span className="leading-tight">
-                <span className="block font-bold text-slate-900">Produk</span>
-                <span className="block text-xs text-slate-500">Lengkap</span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="relative z-10 -mt-8 overflow-hidden py-6">
-        <div className="-mx-4 -rotate-1 bg-[#E91E8C] py-4 shadow-lg">
-          <div className="bb-marquee-track">
-            {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((t, i) => (
-              <span
-                key={i}
-                className="bb-heading mx-8 whitespace-nowrap text-lg font-bold text-white"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
 
       <section id="layanan" className="scroll-mt-20 bg-white px-5 pb-24 pt-16">
         <div className="mx-auto max-w-7xl">
-          <SectionHeader
-            label="Layanan Kami"
-            judul="Grooming Lengkap untuk Si Bulu"
-            teks="Pilih layanan yang sesuai kebutuhan hewan kesayanganmu, lalu booking langsung lewat WhatsApp."
-          />
+          <SectionHeader label="Layanan Kami" judul="Grooming Lengkap" />
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {loading ? (
@@ -402,19 +502,19 @@ export default function Home() {
                 const Ikon = IKON_LAYANAN[i % IKON_LAYANAN.length];
                 return (
                   <Reveal key={l.id_layanan} delay={(i % 3) * 120}>
-                    <div className="group h-full rounded-3xl border-2 border-transparent bg-[#FFFDF0] p-7 shadow-md transition duration-300 hover:-translate-y-2 hover:border-[#E91E8C] hover:shadow-2xl">
-                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#FFE600] text-slate-900 transition duration-300 group-hover:rotate-12 group-hover:scale-110">
+                    <div className="group h-full rounded-3xl border-2 border-transparent bg-[#F2FAFF] p-7 shadow-md transition duration-300 hover:-translate-y-2 hover:border-[#00B2FF] hover:shadow-2xl">
+                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#00B2FF] text-slate-900 transition duration-300 group-hover:rotate-12 group-hover:scale-110">
                         <Ikon size={26} />
                       </span>
                       <h3 className="mt-5 text-xl font-bold text-slate-900">
                         {l.nama_layanan}
                       </h3>
-                      <p className="bb-heading mt-2 text-2xl font-extrabold text-[#E91E8C]">
+                      <p className="bb-heading mt-2 text-2xl font-extrabold text-[#0077C8]">
                         {l.harga != null ? rupiah(l.harga) : "Hubungi kami"}
                       </p>
                       <Link
                         to={`/booking/${l.id_layanan}`}
-                        className="mt-5 inline-flex items-center gap-2 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#E91E8C]"
+                        className="mt-5 inline-flex items-center gap-2 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#0077C8]"
                       >
                         Booking sekarang <ArrowRight size={18} />
                       </Link>
@@ -429,7 +529,7 @@ export default function Home() {
             <Reveal className="mt-12 text-center">
               <Link
                 to="/layanan"
-                className="bb-shine inline-flex items-center gap-2 rounded-full bg-[#E91E8C] px-8 py-3.5 font-bold text-white shadow-lg shadow-pink-300/50 transition hover:-translate-y-1 hover:shadow-xl"
+                className="bb-shine inline-flex items-center gap-2 rounded-full bg-[#050505] px-8 py-3.5 font-bold text-white shadow-lg shadow-[#00B2FF]/40 transition hover:-translate-y-1 hover:shadow-xl"
               >
                 Lihat Semua Layanan <ArrowRight size={18} />
               </Link>
@@ -440,7 +540,7 @@ export default function Home() {
 
       <VideoGrooming />
 
-      <section id="produk" className="scroll-mt-20 bg-[#FFFDF0] px-5 py-24">
+      <section id="produk" className="scroll-mt-20 bg-[#F2FAFF] px-5 py-24">
         <div className="mx-auto max-w-7xl">
           <SectionHeader
             label="Produk Kami"
@@ -464,7 +564,7 @@ export default function Home() {
                     className="bb-pop group flex flex-col overflow-hidden rounded-3xl bg-white shadow-md transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
                     style={{ animationDelay: `${(i % 8) * 70}ms` }}
                   >
-                    <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-yellow-100 to-pink-100">
+                    <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-sky-100 to-blue-100">
                       {p.foto ? (
                         <img
                           src={`${API}/uploads/produk/${p.foto}`}
@@ -478,7 +578,7 @@ export default function Home() {
                       )}
 
                       {p.kategori && (
-                        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#E91E8C] shadow">
+                        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#0077C8] shadow">
                           {p.kategori}
                         </span>
                       )}
@@ -494,7 +594,7 @@ export default function Home() {
                       <h3 className="line-clamp-2 font-bold text-slate-900">
                         {p.nama_produk}
                       </h3>
-                      <p className="bb-heading mt-1 text-lg font-extrabold text-[#E91E8C]">
+                      <p className="bb-heading mt-1 text-lg font-extrabold text-[#0077C8]">
                         {p.harga != null ? rupiah(p.harga) : "Hubungi kami"}
                       </p>
 
@@ -505,7 +605,7 @@ export default function Home() {
                       ) : (
                         <Link
                           to={`/pesan/${p.kode_produk}`}
-                          className="bb-shine mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#E91E8C] py-2.5 text-sm font-bold text-white transition hover:bg-[#c9157a]"
+                          className="bb-shine mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#050505] py-2.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
                         >
                           <MessageCircle size={16} /> Pesan
                         </Link>
@@ -521,7 +621,7 @@ export default function Home() {
             <Reveal className="mt-12 text-center">
               <Link
                 to="/produk"
-                className="bb-shine inline-flex items-center gap-2 rounded-full bg-[#E91E8C] px-8 py-3.5 font-bold text-white shadow-lg shadow-pink-300/50 transition hover:-translate-y-1 hover:shadow-xl"
+                className="bb-shine inline-flex items-center gap-2 rounded-full bg-[#050505] px-8 py-3.5 font-bold text-white shadow-lg shadow-[#00B2FF]/40 transition hover:-translate-y-1 hover:shadow-xl"
               >
                 Lihat Semua Produk <ArrowRight size={18} />
               </Link>
@@ -534,9 +634,9 @@ export default function Home() {
         id="keunggulan"
         className="relative scroll-mt-20 overflow-hidden bg-slate-950 px-5 py-24"
       >
-        <div className="bb-blob pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-[#E91E8C]/30 blur-3xl" />
+        <div className="bb-blob pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-[#00B2FF]/30 blur-3xl" />
         <div
-          className="bb-blob pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#FFE600]/20 blur-3xl"
+          className="bb-blob pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#0066FF]/25 blur-3xl"
           style={{ animationDelay: "-7s" }}
         />
 
@@ -554,7 +654,7 @@ export default function Home() {
               return (
                 <Reveal key={k.judul} delay={i * 120}>
                   <div className="group h-full rounded-3xl border border-white/10 bg-white/5 p-7 backdrop-blur transition duration-300 hover:-translate-y-2 hover:bg-white/10">
-                    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#FFE600] text-slate-900 transition duration-300 group-hover:rotate-12">
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#00B2FF] text-slate-900 transition duration-300 group-hover:rotate-12">
                       <Ikon size={26} />
                     </span>
                     <h3 className="mt-5 text-lg font-bold text-white">
@@ -580,7 +680,7 @@ export default function Home() {
           />
 
           <div className="relative grid gap-10 md:grid-cols-3">
-            <div className="absolute left-[16%] right-[16%] top-8 hidden border-t-2 border-dashed border-[#E91E8C]/40 md:block" />
+            <div className="absolute left-[16%] right-[16%] top-8 hidden border-t-2 border-dashed border-[#00B2FF]/50 md:block" />
 
             {LANGKAH.map((l, i) => (
               <Reveal
@@ -588,7 +688,7 @@ export default function Home() {
                 delay={i * 150}
                 className="relative text-center"
               >
-                <span className="bb-heading relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FFE600] text-2xl font-extrabold text-slate-900 shadow-lg ring-8 ring-white">
+                <span className="bb-heading relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#00B2FF] text-2xl font-extrabold text-slate-900 shadow-lg ring-8 ring-white">
                   {l.no}
                 </span>
                 <h3 className="mt-5 text-xl font-bold text-slate-900">
@@ -603,20 +703,21 @@ export default function Home() {
 
       <section className="px-5 pb-24">
         <Reveal>
-          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-[#FFE600] px-8 py-14 text-center shadow-2xl">
+          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-[#00B2FF]/40 bg-[#050505] px-8 py-14 text-center shadow-2xl shadow-[#00B2FF]/20">
+            <div className="bb-blob pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-[#00B2FF]/30 blur-3xl" />
             <PawPrint
               size={140}
-              className="bb-float pointer-events-none absolute -left-6 -top-6 text-[#E91E8C]/20"
+              className="bb-float pointer-events-none absolute -left-6 -top-6 text-[#00B2FF]/20"
             />
             <PawPrint
               size={110}
-              className="bb-float-slow pointer-events-none absolute -bottom-4 -right-4 text-[#E91E8C]/20"
+              className="bb-float-slow pointer-events-none absolute -bottom-4 -right-4 text-[#00B2FF]/20"
             />
 
-            <h2 className="relative text-3xl font-extrabold text-slate-900 md:text-5xl">
-              Siap Memanjakan Si Bulu?
+            <h2 className="relative text-3xl font-extrabold text-white md:text-5xl">
+              Siap Memanjakan <span className="text-[#00B2FF]">Si Bulu?</span>
             </h2>
-            <p className="relative mx-auto mt-4 max-w-xl text-slate-800">
+            <p className="relative mx-auto mt-4 max-w-xl text-slate-300">
               Hubungi kami sekarang dan dapatkan perawatan terbaik untuk hewan
               kesayanganmu.
             </p>
@@ -626,7 +727,7 @@ export default function Home() {
               )}
               target="_blank"
               rel="noreferrer"
-              className="bb-shine relative mt-8 inline-flex items-center gap-2 rounded-full bg-slate-900 px-8 py-4 font-bold text-white shadow-xl transition hover:-translate-y-1 hover:bg-[#E91E8C]"
+              className="bb-shine relative mt-8 inline-flex items-center gap-2 rounded-full bg-[#00B2FF] px-8 py-4 font-bold text-black shadow-xl shadow-[#00B2FF]/30 transition hover:-translate-y-1 hover:bg-white"
             >
               <MessageCircle size={20} /> Chat via WhatsApp
             </a>
@@ -650,7 +751,7 @@ export default function Home() {
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label="Kembali ke atas"
-        className={`fixed bottom-24 right-6 z-40 grid h-11 w-11 place-items-center rounded-full bg-slate-900 text-white shadow-lg transition-all duration-300 hover:bg-[#E91E8C] ${
+        className={`fixed bottom-24 right-6 z-40 grid h-11 w-11 place-items-center rounded-full bg-slate-900 text-white shadow-lg transition-all duration-300 hover:bg-[#00B2FF] ${
           tombolAtas
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-4 opacity-0"
