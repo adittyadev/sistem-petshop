@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { PawPrint, Menu, X } from "lucide-react";
+import { PawPrint, Menu, X, ShoppingCart } from "lucide-react";
 import "../../pages/home/home.css";
 import { getUser, hapusSesi, tautanAkun } from "../../lib/auth";
+import { useKeranjang } from "../../context/keranjangContext";
 
 const MENU = [
   { label: "Beranda", to: "/", end: true },
   { label: "Layanan", to: "/layanan" },
   { label: "Produk", to: "/produk" },
 ];
-
+    
 const kelasLink = (aktif) =>
   `rounded-full px-4 py-2 text-sm font-bold transition-all duration-200 ${
     aktif
@@ -22,6 +23,7 @@ export default function PublicNavbar() {
   const [buka, setBuka] = useState(false);
   const [user, setUser] = useState(getUser());
   const akun = user ? tautanAkun(user.role) : null;
+  const { totalItem, setTerbuka } = useKeranjang();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -35,6 +37,24 @@ export default function PublicNavbar() {
     setUser(null);
     setBuka(false);
   };
+
+  const tombolKeranjang = (
+    <button
+      onClick={() => setTerbuka(true)}
+      aria-label="Buka keranjang"
+      className="relative grid h-10 w-10 place-items-center rounded-full bg-[#00B2FF]/20 text-slate-900 transition hover:bg-[#00B2FF]"
+    >
+      <ShoppingCart size={20} />
+      {totalItem > 0 && (
+        <span
+          key={totalItem}
+          className="bb-pop absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-slate-900 px-1 text-[11px] font-extrabold text-[#00B2FF]"
+        >
+          {totalItem}
+        </span>
+      )}
+    </button>
+  );
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
@@ -83,6 +103,8 @@ export default function PublicNavbar() {
 
         {/* Akun desktop */}
         <div className="hidden items-center gap-2 md:flex">
+          {tombolKeranjang}
+
           {user ? (
             <>
               {akun && (
@@ -121,14 +143,17 @@ export default function PublicNavbar() {
           )}
         </div>
 
-        {/* Tombol mobile */}
-        <button
-          onClick={() => setBuka(!buka)}
-          className="grid h-10 w-10 place-items-center rounded-full bg-[#00B2FF] text-slate-900 md:hidden"
-          aria-label="Menu"
-        >
-          {buka ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {/* Keranjang + tombol menu (mobile) */}
+        <div className="flex items-center gap-2 md:hidden">
+          {tombolKeranjang}
+          <button
+            onClick={() => setBuka(!buka)}
+            className="grid h-10 w-10 place-items-center rounded-full bg-[#00B2FF] text-slate-900"
+            aria-label="Menu"
+          >
+            {buka ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
 
       {/* Menu mobile (kartu melayang di bawah pil) */}

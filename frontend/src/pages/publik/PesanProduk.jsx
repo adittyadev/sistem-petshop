@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Banknote,
@@ -14,7 +14,8 @@ import {
 import PublikLayout from "../../components/publik/PublikLayout";
 import ModalQris from "../../components/ModalQris";
 import { API, rupiah } from "../../lib/publik";
-import { getToken } from "../../lib/auth"; // sesuaikan dengan fungsi token milikmu
+import { getToken } from "../../lib/auth";
+import { useKeranjang } from "../../context/keranjangContext";
 
 const METODE = [
   {
@@ -52,6 +53,13 @@ function FotoProduk({ p, className }) {
 export default function PesanProduk() {
   const { kode } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // true jika dibuka dari tombol Checkout di keranjang
+  const dariKeranjang = location.state?.dariKeranjang === true;
+  const { items: keranjang, kosongkan } = useKeranjang();
+  // snapshot isi keranjang saat halaman dibuka
+  const keranjangAwal = useRef(keranjang);
 
   const [semua, setSemua] = useState([]);
   const [items, setItems] = useState([]); // [{ produk, jumlah }]
@@ -71,12 +79,24 @@ export default function PesanProduk() {
       .then((json) => {
         const data = json.success ? json.data : [];
         setSemua(data);
-        const awal = data.find((p) => p.kode_produk === kode);
-        setItems(awal && awal.stok > 0 ? [{ produk: awal, jumlah: 1 }] : []);
+
+        if (dariKeranjang) {
+          // Dari keranjang: pakai harga & stok terbaru dari server
+          const dariCart = keranjangAwal.current.flatMap((k) => {
+            const p = data.find((x) => x.kode_produk === k.kode_produk);
+            if (!p || p.stok <= 0 || p.harga == null) return [];
+            return [{ produk: p, jumlah: Math.min(k.jumlah, p.stok) }];
+          });
+          setItems(dariCart);
+        } else {
+          // Dari tombol/link satu produk
+          const awal = data.find((p) => p.kode_produk === kode);
+          setItems(awal && awal.stok > 0 ? [{ produk: awal, jumlah: 1 }] : []);
+        }
       })
       .catch(() => setError("Gagal memuat produk."))
       .finally(() => setLoading(false));
-  }, [kode]);
+  }, [kode, dariKeranjang]);
 
   const subtotal = items.reduce(
     (n, it) => n + (it.produk.harga ?? 0) * it.jumlah,
@@ -171,6 +191,9 @@ export default function PesanProduk() {
         throw new Error(`Server error (${res.status}). Cek backend.`);
       }
       if (!res.ok || json.success === false) throw new Error(json.message);
+
+      // Pesanan berhasil: kosongkan keranjang jika berasal dari keranjang
+      if (dariKeranjang) kosongkan();
       navigate("/akun/transaksi", { replace: true });
     } catch (err) {
       setError(err.message || "Pesanan gagal. Coba lagi.");
@@ -180,7 +203,10 @@ export default function PesanProduk() {
   };
 
   const produkAwalHabis =
-    !loading && items.length === 0 && semua.some((p) => p.kode_produk === kode);
+    !dariKeranjang &&
+    !loading &&
+    items.length === 0 &&
+    semua.some((p) => p.kode_produk === kode);
 
   return (
     <PublikLayout>

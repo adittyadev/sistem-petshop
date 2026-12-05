@@ -18,10 +18,11 @@ import "./home.css";
 import Navbar from "../../components/publik/PublicNavbar";
 import PublicFooter from "../../components/publik/PublicFooter";
 import { API, rupiah, waLink } from "../../lib/publik";
+import TombolKeranjang from "../../components/publik/TombolKeranjang";
 
 const MARQUEE = [
   "Grooming Profesional",
-  "Makanan Hewan",
+  "Makanan pp",
   "Aksesoris Lucu",
   "Obat & Vitamin",
   "Pelayanan Ramah",
@@ -603,12 +604,7 @@ export default function Home() {
                           Belum tersedia
                         </span>
                       ) : (
-                        <Link
-                          to={`/pesan/${p.kode_produk}`}
-                          className="bb-shine mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#050505] py-2.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
-                        >
-                          <MessageCircle size={16} /> Pesan
-                        </Link>
+                        <TombolKeranjang produk={p} />
                       )}
                     </div>
                   </div>

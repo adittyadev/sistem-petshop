@@ -1,6 +1,5 @@
-import { MessageCircle } from "lucide-react";
 import { API, rupiah } from "../../lib/publik";
-import { Link } from "react-router-dom";
+import TombolKeranjang from "./TombolKeranjang";
 
 export default function ProdukCard({ produk: p, delay = 0 }) {
   const habis = p.stok <= 0;
@@ -48,18 +47,13 @@ export default function ProdukCard({ produk: p, delay = 0 }) {
           <p className="text-xs text-slate-500">Stok tersedia: {p.stok}</p>
         )}
 
-        <div className="mt-auto pt-4">
+        <div className="mt-auto">
           {habis ? (
-            <span className="block rounded-xl bg-slate-200 py-2.5 text-center text-sm font-bold text-slate-500">
+            <span className="mt-4 block rounded-xl bg-slate-200 py-2.5 text-center text-sm font-bold text-slate-500">
               Belum tersedia
             </span>
           ) : (
-            <Link
-              to={`/pesan/${p.kode_produk}`}
-              className="bb-shine mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#050505] py-2.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
-            >
-              <MessageCircle size={16} /> Pesan
-            </Link>
+            <TombolKeranjang produk={p} />
           )}
         </div>
       </div>
