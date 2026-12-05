@@ -42,7 +42,7 @@ const KEUNGGULAN = [
   },
   {
     ikon: Tag,
-    judul: "Harga Jelas",
+    judul: "Baru",
     teks: "Daftar harga produk dan layanan transparan, tanpa biaya tersembunyi.",
   },
   {
