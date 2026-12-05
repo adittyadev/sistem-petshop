@@ -17,7 +17,11 @@ import DetailTransaksi from "./pages/karyawan/transaksi/DetailTransaksiModal";
 import Grooming from "./pages/karyawan/grooming/Grooming";
 import FormGrooming from "./pages/karyawan/grooming/FormGrooming";
 import DetailGrooming from "./pages/karyawan/grooming/DetailGroomingModal";
-import LaporanSegera from "./pages/karyawan/laporan/LaporanSegera";
+import LaporanStok from "./pages/karyawan/laporan/LaporanStok";
+import LaporanPenjualan from "./pages/karyawan/laporan/LaporanPenjualan";
+import LaporanGrooming from "./pages/karyawan/laporan/LaporanGrooming";
+import LaporanPelanggan from "./pages/karyawan/laporan/LaporanPelanggan";
+import LaporanBarangMasuk from "./pages/karyawan/laporan/LaporanBarangMasuk";
 import StatusGrooming from "./pages/akun/StatusGrooming";
 import RiwayatTransaksi from "./pages/akun/RiwayatTransaksi";
 import Profil from "./pages/akun/Profil";
@@ -30,6 +34,7 @@ import ProdukPublik from "./pages/publik/ProdukPublik";
 import BookingLayanan from "./pages/publik/BookingLayanan";
 import PesanProduk from "./pages/publik/PesanProduk";
 import KeranjangProvider from "./context/KeranjangProvider";
+import LupaPassword from "./pages/auth/LupaPassword";
 
 function App() {
   return (
@@ -41,9 +46,11 @@ function App() {
           <Route path="/produk" element={<ProdukPublik />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/lupa-password" element={<LupaPassword />} />
 
           <Route element={<ProtectedRoute roles={["pelanggan"]} />}>
             <Route path="/booking/:id" element={<BookingLayanan />} />
+            <Route path="/pesan" element={<PesanProduk />} />
             <Route path="/pesan/:kode" element={<PesanProduk />} />
             <Route path="/akun" element={<AppLayout />}>
               <Route index element={<Navigate to="grooming" replace />} />
@@ -55,25 +62,22 @@ function App() {
 
           <Route element={<ProtectedRoute roles={["karyawan", "pimpinan"]} />}>
             <Route path="/karyawan" element={<AppLayout />}>
+              <Route path="/karyawan/laporan/stok" element={<LaporanStok />} />
               <Route
-                path="laporan/stok"
-                element={<LaporanSegera judul="Laporan Stok" />}
+                path="/karyawan/laporan/penjualan"
+                element={<LaporanPenjualan />}
               />
               <Route
-                path="laporan/penjualan"
-                element={<LaporanSegera judul="Laporan Penjualan" />}
+                path="/karyawan/laporan/grooming"
+                element={<LaporanGrooming />}
               />
               <Route
-                path="laporan/grooming"
-                element={<LaporanSegera judul="Laporan Grooming" />}
+                path="/karyawan/laporan/pelanggan"
+                element={<LaporanPelanggan />}
               />
               <Route
-                path="laporan/pelanggan"
-                element={<LaporanSegera judul="Laporan Pelanggan" />}
-              />
-              <Route
-                path="laporan/barang-masuk"
-                element={<LaporanSegera judul="Laporan Barang Masuk" />}
+                path="/karyawan/laporan/barang-masuk"
+                element={<LaporanBarangMasuk />}
               />
 
               <Route element={<ProtectedRoute roles={["karyawan"]} />}>

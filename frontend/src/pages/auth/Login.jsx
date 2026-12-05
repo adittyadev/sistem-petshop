@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { User, PawPrint } from "lucide-react";
 import AuthLayout, { Field, PasswordField } from "./AuthLayout";
 import { getToken, getUser, simpanSesi, halamanAwal } from "../../lib/auth";
 
 const API = "http://localhost:5000";
 const DURASI_LOADING = 1800; // ms
+
+// Tentukan tujuan setelah login: pelanggan kembali ke halaman asal,
+// karyawan & pimpinan tetap ke halaman awal masing-masing.
+const tentukanTujuan = (role, dari) =>
+  role === "pelanggan" && dari ? dari : halamanAwal(role);
 
 function LoadingMasuk({ nama }) {
   const [mulai, setMulai] = useState(false);
@@ -58,6 +63,8 @@ function LoadingMasuk({ nama }) {
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const dari = location.state?.dari;
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -66,7 +73,8 @@ export default function Login() {
 
   // Sudah login: langsung arahkan (kecuali sedang animasi loading setelah submit)
   if (!pindah && getToken() && getUser()) {
-    return <Navigate to={halamanAwal(getUser().role)} replace />;
+    // UBAH 1: ikut memakai halaman asal
+    return <Navigate to={tentukanTujuan(getUser().role, dari)} replace />;
   }
 
   const handleChange = (e) =>
@@ -97,7 +105,9 @@ export default function Login() {
       simpanSesi(json.token, json.user);
 
       await new Promise((r) => setTimeout(r, DURASI_LOADING));
-      navigate(halamanAwal(json.user.role), { replace: true });
+
+      // UBAH 2: kembali ke halaman asal (bukan selalu halamanAwal)
+      navigate(tentukanTujuan(json.user.role, dari), { replace: true });
     } catch (err) {
       console.error(err);
       setError("Gagal menghubungi server. Pastikan backend sudah berjalan.");
@@ -137,6 +147,15 @@ export default function Login() {
             onChange={handleChange}
             required
           />
+
+          <div className="text-right">
+            <Link
+              to="/lupa-password"
+              className="text-sm font-bold text-[#0077C8] hover:underline"
+            >
+              Lupa password?
+            </Link>
+          </div>
 
           <button
             type="submit"

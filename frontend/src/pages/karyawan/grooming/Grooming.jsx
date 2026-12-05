@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import DetailGroomingModal from "./DetailGroomingModal";
+import StrukGroomingModal from "./StrukGroomingModal";
 
 const API = "http://localhost:5000";
 
@@ -23,6 +24,13 @@ export default function Grooming() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("semua");
   const [kodeDipilih, setKodeDipilih] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Buka struk otomatis jika datang dari halaman form
+  const [kodeStruk, setKodeStruk] = useState(
+    () => location.state?.kodeStruk || null,
+  );
 
   const muat = () =>
     fetch(`${API}/api/grooming`)
@@ -155,6 +163,17 @@ export default function Grooming() {
           kode={kodeDipilih}
           tutup={tutupModal}
           onBerubah={muat}
+        />
+      )}
+
+      {kodeStruk && (
+        <StrukGroomingModal
+          kode={kodeStruk}
+          tutup={() => {
+            setKodeStruk(null);
+            navigate(location.pathname, { replace: true, state: null });
+            muat();
+          }}
         />
       )}
     </div>

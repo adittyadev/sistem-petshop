@@ -1,13 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import { KeranjangContext } from "./keranjangContext";
 import { API } from "../lib/publik";
 import KeranjangDrawer from "../components/publik/KeranjangDrawer";
+import { getToken, getUser } from "../lib/auth";
 
-const KUNCI = "keranjang";
+const KUNCI_TUNDA = "keranjang_tunda";
 
-const muat = () => {
+// Pemilik keranjang = akun yang sedang login (null jika belum login)
+const idPemilik = () => {
+  const u = getUser();
+  return u ? String(u.id ?? u.id_user ?? u.username ?? u.email) : null;
+};
+
+const kunciKeranjang = (id) => `keranjang_${id}`;
+
+const muat = (id) => {
+  if (!id) return [];
   try {
-    const data = JSON.parse(localStorage.getItem(KUNCI));
+    const data = JSON.parse(localStorage.getItem(kunciKeranjang(id)));
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
@@ -15,20 +27,26 @@ const muat = () => {
 };
 
 export default function KeranjangProvider({ children }) {
-  const [items, setItems] = useState(muat);
+  const pemilikRef = useRef(idPemilik());
+  const [pemilik, setPemilik] = useState(pemilikRef.current);
+  const [items, setItems] = useState(() => muat(pemilikRef.current));
   const [terbuka, setTerbuka] = useState(false);
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  // Simpan ke browser setiap ada perubahan
+  // Simpan ke browser, hanya jika ada akun yang login
   useEffect(() => {
-    localStorage.setItem(KUNCI, JSON.stringify(items));
-  }, [items]);
+    if (!pemilik) return;
+    localStorage.setItem(kunciKeranjang(pemilik), JSON.stringify(items));
+  }, [items, pemilik]);
 
   // Sinkron antar tab
   useEffect(() => {
     const onStorage = (e) => {
-      if (e.key === KUNCI) setItems(muat());
+      const id = pemilikRef.current;
+      if (id && e.key === kunciKeranjang(id)) setItems(muat(id));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -39,6 +57,61 @@ export default function KeranjangProvider({ children }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(null), 2000);
   }, []);
+
+  // Dipanggil saat login/logout: kosongkan atau muat keranjang milik akun
+  const sinkronUser = useCallback(() => {
+    const id = idPemilik();
+    if (pemilikRef.current === id) return;
+    pemilikRef.current = id;
+    setPemilik(id);
+    setItems(muat(id));
+    if (!id) setTerbuka(false);
+  }, []);
+
+  // 1) Setiap pindah halaman (mis. setelah login), samakan keranjang dengan akun
+  useEffect(() => {
+    sinkronUser();
+  }, [location.pathname, sinkronUser]);
+
+  // 2) Setelah login: masukkan produk yang tadi ditunda
+  //    (harus di BAWAH effect sinkronUser agar keranjang akun dimuat dulu)
+  useEffect(() => {
+    const mentah = sessionStorage.getItem(KUNCI_TUNDA);
+    const user = getUser();
+    if (!mentah || !getToken() || !user) return;
+
+    sessionStorage.removeItem(KUNCI_TUNDA);
+    if (user.role !== "pelanggan") return;
+
+    try {
+      const { produk: p, jumlah } = JSON.parse(mentah);
+      setItems((prev) => {
+        const ada = prev.find((i) => i.kode_produk === p.kode_produk);
+        const baru = Math.min((ada ? ada.jumlah : 0) + jumlah, p.stok);
+        return ada
+          ? prev.map((i) =>
+              i.kode_produk === p.kode_produk
+                ? { ...i, jumlah: baru, stok: p.stok }
+                : i,
+            )
+          : [
+              ...prev,
+              {
+                kode_produk: p.kode_produk,
+                nama_produk: p.nama_produk,
+                kategori: p.kategori,
+                foto: p.foto,
+                harga: p.harga,
+                stok: p.stok,
+                jumlah: baru,
+              },
+            ];
+      });
+      tampilToast(`${p.nama_produk} masuk keranjang`);
+    } catch {
+      /* data tunda rusak, abaikan */
+    }
+  }, [location.pathname, tampilToast]);
 
   // Harga dan stok terbaru dari server (saat keranjang dibuka / checkout)
   const sinkron = useCallback((daftar) => {
@@ -70,6 +143,32 @@ export default function KeranjangProvider({ children }) {
   }, [terbuka, sinkron]);
 
   const tambah = (p, jumlah = 1) => {
+    if (!getToken() || !getUser()) {
+      sessionStorage.setItem(
+        KUNCI_TUNDA,
+        JSON.stringify({ produk: p, jumlah }),
+      );
+
+      Swal.fire({
+        icon: "info",
+        title: "Silakan login terlebih dahulu",
+        text: "Kamu perlu masuk untuk menambahkan produk ke keranjang.",
+        showCancelButton: true,
+        confirmButtonText: "Login",
+        cancelButtonText: "Batal",
+        confirmButtonColor: "#00B2FF",
+        cancelButtonColor: "#64748b",
+        customClass: { container: "!z-[100]" },
+      }).then((r) => {
+        if (r.isConfirmed) {
+          navigate("/login", { state: { dari: location.pathname } });
+        } else {
+          sessionStorage.removeItem(KUNCI_TUNDA);
+        }
+      });
+      return false;
+    }
+
     if (p.stok <= 0) {
       tampilToast("Stok habis", false);
       return false;
@@ -135,6 +234,7 @@ export default function KeranjangProvider({ children }) {
         items,
         terbuka,
         setTerbuka,
+        sinkronUser,
         tambah,
         ubahJumlah,
         hapus,

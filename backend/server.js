@@ -17,6 +17,8 @@ import barangMasukRoutes from "./routes/barangMasuk.js";
 import transaksiRoutes from "./routes/transaksi.js";
 import groomingRoutes from "./routes/grooming.js";
 import sayaRoutes from "./routes/saya.js";
+import laporanRouter from "./routes/laporan.js";
+import dashboardRoutes from "./routes/dashboard.js";
 
 dotenv.config();
 
@@ -52,6 +54,7 @@ app.get("/api/test-db", async (req, res) => {
     });
   }
 });
+app.use("/api/laporan", laporanRouter);
 
 // Auth
 app.use("/api/auth", authRoutes);
@@ -66,70 +69,9 @@ app.use("/api/barang-masuk", hanyaKaryawan, barangMasukRoutes);
 app.use("/api/transaksi", hanyaKaryawan, transaksiRoutes);
 app.use("/api/grooming", hanyaKaryawan, groomingRoutes);
 
-// Hanya pelanggan (data miliknya sendiri)
 app.use("/api/saya", hanyaPelanggan, sayaRoutes);
 
-// Dashboard karyawan
-app.get("/api/dashboard/stats", hanyaKaryawan, async (req, res) => {
-  try {
-    const [rows] = await db.query(`
-      SELECT
-        (SELECT COUNT(*)
-         FROM produk) AS total_produk,
-
-        (SELECT COUNT(*)
-         FROM transaksi
-         WHERE tanggal = CURDATE()
-         AND status_pembayaran = 'lunas'
-        ) AS total_penjualan,
-
-        (SELECT COUNT(*)
-         FROM pelanggan) AS total_pelanggan,
-
-        (SELECT COUNT(*)
-         FROM grooming
-         WHERE tanggal = CURDATE()
-         AND status != 'batal'
-        ) AS booking_grooming,
-
-        (SELECT COALESCE(SUM(total_bayar), 0)
-         FROM transaksi
-         WHERE tanggal = CURDATE()
-         AND status_pembayaran = 'lunas'
-        ) AS pendapatan_penjualan,
-
-        (SELECT COALESCE(SUM(total), 0)
-         FROM grooming
-         WHERE tanggal = CURDATE()
-         AND status_pembayaran = 'lunas'
-         AND status != 'batal'
-        ) AS pendapatan_grooming
-    `);
-
-    const data = rows[0];
-
-    res.json({
-      success: true,
-      data: {
-        total_produk: Number(data.total_produk),
-        total_penjualan: Number(data.total_penjualan),
-        total_pelanggan: Number(data.total_pelanggan),
-        booking_grooming: Number(data.booking_grooming),
-        pendapatan_penjualan: Number(data.pendapatan_penjualan),
-        pendapatan_grooming: Number(data.pendapatan_grooming),
-        total_pendapatan:
-          Number(data.pendapatan_penjualan) + Number(data.pendapatan_grooming),
-      },
-    });
-  } catch (error) {
-    console.error("Dashboard error:", error);
-
-    res.status(500).json({
-      success: false,
-      message: "Gagal mengambil statistik dashboard",
-    });
-  }
-});
+app.use("/api/dashboard", hanyaKaryawan, dashboardRoutes);
 
 const PORT = process.env.PORT || 5000;
 

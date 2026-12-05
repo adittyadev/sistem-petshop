@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
 const API = "http://localhost:5000";
+const QRIS_SRC = "/qr.jpeg";
 
 const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const barisKosong = { produk_id: "", jumlah: "" };
@@ -17,10 +18,12 @@ export default function FormTransaksi() {
   const [produkIndex, setProdukIndex] = useState(null); // baris yang sedang memilih produk (null = modal tertutup)
   const [kataProduk, setKataProduk] = useState("");
   const [metode, setMetode] = useState("Cash");
+  const [modalQris, setModalQris] = useState(false);
   const [bayar, setBayar] = useState("");
   const [items, setItems] = useState([{ ...barisKosong }]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [qrisTotal, setQrisTotal] = useState(null);
 
   useEffect(() => {
     fetch(`${API}/api/produk`)
@@ -33,15 +36,16 @@ export default function FormTransaksi() {
 
   // Tutup modal dengan tombol Esc
   useEffect(() => {
-    if (!modalPelanggan && produkIndex === null) return;
+    if (!modalPelanggan && produkIndex === null && !modalQris) return;
     const tutupEsc = (e) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || loading) return;
       setModalPelanggan(false);
       setProdukIndex(null);
+      setModalQris(false);
     };
     window.addEventListener("keydown", tutupEsc);
     return () => window.removeEventListener("keydown", tutupEsc);
-  }, [modalPelanggan, produkIndex]);
+  }, [modalPelanggan, produkIndex, modalQris, loading]);
 
   const cariProduk = (kode) => produk.find((p) => p.kode_produk === kode);
 
@@ -102,10 +106,29 @@ export default function FormTransaksi() {
     (cariProduk(it.produk_id)?.harga || 0) * (Number(it.jumlah) || 0);
 
   const totalBelanja = items.reduce((sum, it) => sum + subtotal(it), 0);
+  const jumlahItem = items.reduce(
+    (sum, it) => sum + (Number(it.jumlah) || 0),
+    0,
+  );
   const kembalian = Math.max((Number(bayar) || 0) - totalBelanja, 0);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  /* ---------- QRIS ---------- */
+  // Konfirmasi batal otomatis jika total berubah setelah dikonfirmasi
+  const qrisOk = totalBelanja > 0 && qrisTotal === totalBelanja;
+
+  const pilihMetode = (m) => {
+    setMetode(m);
+    setQrisTotal(null);
+    if (m === "QRIS") setModalQris(true);
+  };
+
+  const konfirmasiQris = () => {
+    setQrisTotal(totalBelanja);
+    setModalQris(false);
+  };
+
+  /* ---------- Simpan ---------- */
+  const simpan = async () => {
     setError("");
 
     if (items.some((it) => !it.produk_id)) {
@@ -120,14 +143,25 @@ export default function FormTransaksi() {
         body: JSON.stringify({
           pelanggan_id: pelangganId,
           metode_pembayaran: metode,
-          bayar,
+          bayar: metode === "QRIS" ? totalBelanja : bayar,
           items,
         }),
       });
       const json = await res.json();
 
-      if (!json.success) return setError(json.message);
-      navigate(`/karyawan/transaksi/${json.kode}`);
+      if (!json.success) {
+        return setError(json.message || "Transaksi gagal disimpan");
+      }
+
+      const kode = json.kode;
+      if (!kode) {
+        return setError("Kode transaksi tidak ditemukan");
+      }
+
+      // Pindah ke halaman transaksi sambil membawa kode struk
+      navigate("/karyawan/transaksi", {
+        state: { kodeStruk: kode },
+      });
     } catch (err) {
       console.error(err);
       setError("Gagal menghubungi server. Pastikan backend sudah berjalan.");
@@ -136,202 +170,326 @@ export default function FormTransaksi() {
     }
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // QRIS belum dikonfirmasi: tampilkan modal dulu
+    if (metode === "QRIS" && !qrisOk) return setModalQris(true);
+    simpan();
+  };
+
   const input =
     "w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-400";
 
   return (
-    <div className="p-6 max-w-4xl">
-      <h1 className="text-2xl font-bold mb-4">Transaksi Baru</h1>
+    <div className="p-6 w-full">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Transaksi Baru</h1>
+          <p className="text-sm text-gray-500">
+            Pilih pelanggan dan produk, lalu selesaikan pembayaran.
+          </p>
+        </div>
+        <Link
+          to="/karyawan/transaksi"
+          className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-300"
+        >
+          &larr; Kembali
+        </Link>
+      </div>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl shadow p-6 space-y-5"
+        className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3"
       >
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {/* Kolom kiri: pelanggan + produk */}
+        <div className="space-y-6 lg:col-span-2">
+          {error && (
+            <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+              {error}
+            </p>
+          )}
 
-        {/* Pelanggan */}
-        <div>
-          <label className="block text-sm font-medium mb-1">Pelanggan</label>
-          <div className="flex items-center justify-between gap-3 border rounded-lg px-3 py-2">
-            <div className="min-w-0">
-              {pelangganDipilih ? (
-                <>
-                  <p className="font-semibold truncate">
-                    {pelangganDipilih.namapelanggan}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {pelangganDipilih.no_hp || "-"}
-                  </p>
-                </>
-              ) : (
-                <p className="text-gray-500">Umum (tanpa pelanggan)</p>
-              )}
-            </div>
+          {/* Pelanggan */}
+          <div className="rounded-xl bg-white p-6 shadow">
+            <h2 className="mb-4 text-lg font-semibold">Data Pelanggan</h2>
+            <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
+              <div className="min-w-0">
+                {pelangganDipilih ? (
+                  <>
+                    <p className="truncate font-semibold">
+                      {pelangganDipilih.namapelanggan}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {pelangganDipilih.no_hp || "-"}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-gray-500">Umum (tanpa pelanggan)</p>
+                )}
+              </div>
 
-            <div className="flex shrink-0 gap-2">
-              {pelangganDipilih && (
+              <div className="flex shrink-0 gap-2">
+                {pelangganDipilih && (
+                  <button
+                    type="button"
+                    onClick={() => setPelangganId("")}
+                    className="rounded-lg bg-gray-200 px-3 py-1 text-sm"
+                  >
+                    Hapus
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setPelangganId("")}
-                  className="px-3 py-1 rounded-lg bg-gray-200 text-sm"
+                  onClick={bukaModalPelanggan}
+                  className="rounded-lg bg-blue-500 px-3 py-1 text-sm text-white"
                 >
-                  Hapus
+                  {pelangganDipilih ? "Ganti" : "Pilih Pelanggan"}
                 </button>
-              )}
+              </div>
+            </div>
+          </div>
+
+          {/* Daftar produk */}
+          <div className="rounded-xl bg-white p-6 shadow">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Daftar Produk</h2>
               <button
                 type="button"
-                onClick={bukaModalPelanggan}
-                className="px-3 py-1 rounded-lg bg-blue-500 text-white text-sm"
+                onClick={() => setItems([...items, { ...barisKosong }])}
+                className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium hover:bg-gray-300"
               >
-                {pelangganDipilih ? "Ganti" : "Pilih Pelanggan"}
+                + Tambah Produk
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="p-2">Produk</th>
+                    <th className="p-2">Harga</th>
+                    <th className="p-2">Jumlah</th>
+                    <th className="p-2">Subtotal</th>
+                    <th className="p-2"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((it, i) => {
+                    const p = cariProduk(it.produk_id);
+
+                    return (
+                      <tr key={i} className="border-t">
+                        <td className="p-2 min-w-56">
+                          <button
+                            type="button"
+                            onClick={() => bukaModalProduk(i)}
+                            className="flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left hover:bg-gray-50"
+                          >
+                            {p ? (
+                              <span className="min-w-0">
+                                <span className="block truncate font-medium">
+                                  {p.nama_produk}
+                                </span>
+                                <span className="block text-xs text-gray-500">
+                                  {p.kode_produk} &bull; stok {p.stok}
+                                </span>
+                              </span>
+                            ) : (
+                              <span className="text-gray-400">
+                                Pilih produk
+                              </span>
+                            )}
+                            <span className="shrink-0 text-gray-400">
+                              &#9662;
+                            </span>
+                          </button>
+                        </td>
+                        <td className="p-2 whitespace-nowrap">
+                          {rupiah(p?.harga)}
+                        </td>
+                        <td className="p-2 w-28">
+                          <input
+                            type="number"
+                            min="1"
+                            max={p?.stok || undefined}
+                            className={input}
+                            value={it.jumlah}
+                            onChange={(e) =>
+                              ubahBaris(i, "jumlah", e.target.value)
+                            }
+                            required
+                          />
+                        </td>
+                        <td className="p-2 whitespace-nowrap">
+                          {rupiah(subtotal(it))}
+                        </td>
+                        <td className="p-2">
+                          {items.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setItems(items.filter((_, idx) => idx !== i))
+                              }
+                              className="rounded bg-red-500 px-3 py-1 text-white"
+                            >
+                              Hapus
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Kolom kanan: pembayaran */}
+        <div className="rounded-xl bg-white p-6 shadow lg:sticky lg:top-6">
+          <h2 className="mb-4 text-lg font-semibold">Pembayaran</h2>
+
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                Metode Pembayaran
+              </label>
+              <select
+                className={input}
+                value={metode}
+                onChange={(e) => pilihMetode(e.target.value)}
+              >
+                <option value="Cash">Cash</option>
+                <option value="QRIS">QRIS</option>
+              </select>
+            </div>
+
+            {metode === "Cash" && (
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  Uang Bayar
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  className={input}
+                  value={bayar}
+                  onChange={(e) => setBayar(e.target.value)}
+                  required
+                />
+              </div>
+            )}
+
+            {metode === "QRIS" && (
+              <div className="space-y-2">
+                {qrisOk && (
+                  <p className="text-sm font-semibold text-green-600">
+                    ✓ Pembayaran QRIS dikonfirmasi
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setModalQris(true)}
+                  className="w-full rounded-lg bg-gray-200 px-4 py-2 font-medium hover:bg-gray-300"
+                >
+                  {qrisOk ? "Lihat QRIS" : "Tampilkan QRIS"}
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-5 space-y-1 border-t pt-4">
+            <div className="flex justify-between text-sm text-gray-600">
+              <span>Jumlah barang</span>
+              <span>{jumlahItem}</span>
+            </div>
+            <div className="flex items-end justify-between">
+              <span className="text-sm text-gray-500">Total</span>
+              <span className="text-2xl font-bold">{rupiah(totalBelanja)}</span>
+            </div>
+            {metode === "Cash" && (
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>Kembalian</span>
+                <span>{rupiah(kembalian)}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-6 flex gap-2">
+            <Link
+              to="/karyawan/transaksi"
+              className="rounded-lg bg-gray-200 px-4 py-2 text-center font-medium hover:bg-gray-300"
+            >
+              Batal
+            </Link>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex-1 rounded-lg bg-yellow-400 px-4 py-2 font-semibold hover:bg-yellow-500 disabled:opacity-50"
+            >
+              {loading ? "Menyimpan..." : "Simpan Transaksi"}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {/* Modal QRIS */}
+      {modalQris && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setModalQris(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-xl bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b p-4">
+              <h2 className="text-lg font-bold">Pembayaran QRIS</h2>
+              <button
+                type="button"
+                onClick={() => setModalQris(false)}
+                className="px-2 text-2xl leading-none text-gray-500 hover:text-black"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="p-4 text-center">
+              <p className="text-sm text-gray-500">Total pembayaran</p>
+              <p className="text-2xl font-bold">{rupiah(totalBelanja)}</p>
+
+              <img
+                src={QRIS_SRC}
+                alt="QRIS BigBoss Petshop"
+                className="mx-auto mt-4 max-h-72 w-auto rounded-lg border object-contain"
+              />
+
+              <p className="mt-4 text-sm text-gray-600">
+                Minta pelanggan scan QRIS di atas, lalu lihat bukti transfer di
+                HP pelanggan. Klik Konfirmasi jika pembayaran sudah masuk.
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t p-4">
+              <button
+                type="button"
+                onClick={() => setModalQris(false)}
+                className="rounded-lg bg-gray-200 px-4 py-2"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={konfirmasiQris}
+                disabled={totalBelanja <= 0}
+                className="rounded-lg bg-green-500 px-4 py-2 font-semibold text-white disabled:opacity-50"
+              >
+                Konfirmasi Pembayaran
               </button>
             </div>
           </div>
         </div>
-
-        {/* Daftar produk */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="p-2">Produk</th>
-                <th className="p-2">Harga</th>
-                <th className="p-2">Jumlah</th>
-                <th className="p-2">Subtotal</th>
-                <th className="p-2"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((it, i) => {
-                const p = cariProduk(it.produk_id);
-
-                return (
-                  <tr key={i} className="border-t">
-                    <td className="p-2 min-w-56">
-                      <button
-                        type="button"
-                        onClick={() => bukaModalProduk(i)}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left hover:bg-gray-50"
-                      >
-                        {p ? (
-                          <span className="min-w-0">
-                            <span className="block truncate font-medium">
-                              {p.nama_produk}
-                            </span>
-                            <span className="block text-xs text-gray-500">
-                              {p.kode_produk} &bull; stok {p.stok}
-                            </span>
-                          </span>
-                        ) : (
-                          <span className="text-gray-400">Pilih produk</span>
-                        )}
-                        <span className="shrink-0 text-gray-400">&#9662;</span>
-                      </button>
-                    </td>
-                    <td className="p-2 whitespace-nowrap">
-                      {rupiah(p?.harga)}
-                    </td>
-                    <td className="p-2 w-28">
-                      <input
-                        type="number"
-                        min="1"
-                        max={p?.stok || undefined}
-                        className={input}
-                        value={it.jumlah}
-                        onChange={(e) => ubahBaris(i, "jumlah", e.target.value)}
-                        required
-                      />
-                    </td>
-                    <td className="p-2 whitespace-nowrap">
-                      {rupiah(subtotal(it))}
-                    </td>
-                    <td className="p-2">
-                      {items.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setItems(items.filter((_, idx) => idx !== i))
-                          }
-                          className="px-3 py-1 bg-red-500 text-white rounded"
-                        >
-                          Hapus
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setItems([...items, { ...barisKosong }])}
-          className="px-4 py-2 rounded-lg bg-gray-200"
-        >
-          + Tambah Produk
-        </button>
-
-        {/* Pembayaran */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Metode Pembayaran
-            </label>
-            <select
-              className={input}
-              value={metode}
-              onChange={(e) => setMetode(e.target.value)}
-            >
-              <option value="Cash">Cash</option>
-              <option value="QRIS">QRIS</option>
-            </select>
-          </div>
-
-          {metode === "Cash" && (
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                Uang Bayar
-              </label>
-              <input
-                type="number"
-                min="0"
-                className={input}
-                value={bayar}
-                onChange={(e) => setBayar(e.target.value)}
-                required
-              />
-            </div>
-          )}
-
-          <div className="text-right md:col-start-3">
-            <p className="text-sm text-gray-500">Total</p>
-            <p className="text-xl font-bold">{rupiah(totalBelanja)}</p>
-            {metode === "Cash" && (
-              <p className="text-sm text-gray-600">
-                Kembalian: {rupiah(kembalian)}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-2">
-          <Link
-            to="/karyawan/transaksi"
-            className="px-4 py-2 rounded-lg bg-gray-200"
-          >
-            Batal
-          </Link>
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-4 py-2 rounded-lg bg-yellow-400 font-semibold disabled:opacity-50"
-          >
-            {loading ? "Menyimpan..." : "Simpan Transaksi"}
-          </button>
-        </div>
-      </form>
+      )}
 
       {/* Modal pilih pelanggan */}
       {modalPelanggan && (

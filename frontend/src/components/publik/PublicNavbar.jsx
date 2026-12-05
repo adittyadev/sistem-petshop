@@ -10,7 +10,7 @@ const MENU = [
   { label: "Layanan", to: "/layanan" },
   { label: "Produk", to: "/produk" },
 ];
-    
+
 const kelasLink = (aktif) =>
   `rounded-full px-4 py-2 text-sm font-bold transition-all duration-200 ${
     aktif
@@ -23,7 +23,7 @@ export default function PublicNavbar() {
   const [buka, setBuka] = useState(false);
   const [user, setUser] = useState(getUser());
   const akun = user ? tautanAkun(user.role) : null;
-  const { totalItem, setTerbuka } = useKeranjang();
+  const { totalItem, setTerbuka, sinkronUser } = useKeranjang();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -34,6 +34,7 @@ export default function PublicNavbar() {
 
   const keluar = () => {
     hapusSesi();
+    sinkronUser();
     setUser(null);
     setBuka(false);
   };

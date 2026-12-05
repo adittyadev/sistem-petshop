@@ -3,14 +3,11 @@ import { Upload, X } from "lucide-react";
 
 const QRIS_SRC = "/qr.jpeg";
 
-// Modal QRIS: tampilkan kode QRIS + input bukti pembayaran.
-// `bukti` (File) disimpan oleh halaman induk lewat `onBukti`.
 export default function ModalQris({ buka, onTutup, total, bukti, onBukti }) {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const urlRef = useRef("");
 
-  // Bersihkan URL preview terakhir saat komponen dilepas
   useEffect(() => {
     return () => {
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);

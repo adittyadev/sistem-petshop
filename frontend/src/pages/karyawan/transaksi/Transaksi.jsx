@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import DetailTransaksiModal from "./DetailTransaksiModal";
+import StrukModal from "./StrukModal";
 
 const API = "http://localhost:5000";
 
@@ -23,6 +24,20 @@ export default function Transaksi() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("semua");
   const [kodeDipilih, setKodeDipilih] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [kodeStruk, setKodeStruk] = useState(null);
+
+  useEffect(() => {
+    const kode = location.state?.kodeStruk;
+
+    console.log("KODE DARI NAVIGASI:", kode);
+
+    if (kode) {
+      setKodeStruk(kode);
+    }
+  }, [location.state]); 
 
   const muat = () =>
     fetch(`${API}/api/transaksi`)
@@ -161,6 +176,20 @@ export default function Transaksi() {
           kode={kodeDipilih}
           tutup={tutupModal}
           onBerubah={muat}
+        />
+      )}
+
+      {kodeStruk && (
+        <StrukModal
+          kode={kodeStruk}
+          tutup={() => {
+            setKodeStruk(null);
+            navigate(location.pathname, {
+              replace: true,
+              state: null,
+            });
+            muat();
+          }}
         />
       )}
     </div>

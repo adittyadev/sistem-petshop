@@ -71,9 +71,11 @@ CREATE TABLE `detail_grooming` (
   PRIMARY KEY (`id`),
   KEY `detail_grooming_grooming_id_foreign` (`grooming_id`),
   CONSTRAINT `detail_grooming_grooming_id_foreign` FOREIGN KEY (`grooming_id`) REFERENCES `grooming` (`kode_grooming`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=71 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `detail_grooming` */
+
+insert  into `detail_grooming`(`id`,`grooming_id`,`jenis_layanan`,`harga`) values (71,'GRM-20261202-001','Penitipan Hewan (per hari)',50000),(72,'GRM-20261209-001','Penitipan Hewan (per hari)',50000),(73,'GRM-20261205-001','Penitipan Hewan (per hari)',50000),(74,'GRM-20261205-002','Penitipan Hewan (per hari)',50000),(75,'GRM-20261205-003','Spa Aromaterapi',100000);
 
 /*Table structure for table `detail_transaksi` */
 
@@ -91,9 +93,11 @@ CREATE TABLE `detail_transaksi` (
   KEY `detail_transaksi_produk_id_foreign` (`produk_id`),
   CONSTRAINT `detail_transaksi_produk_id_foreign` FOREIGN KEY (`produk_id`) REFERENCES `produk` (`kode_produk`),
   CONSTRAINT `detail_transaksi_transaksi_id_foreign` FOREIGN KEY (`transaksi_id`) REFERENCES `transaksi` (`kode_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=78 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=95 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `detail_transaksi` */
+
+insert  into `detail_transaksi`(`id`,`transaksi_id`,`produk_id`,`harga`,`jumlah`,`total`) values (91,'TRX-20261205-001','PRD006',15000,2,30000),(92,'TRX-20261205-002','PRD006',15000,2,30000),(93,'TRX-20261205-003','PRD006',15000,4,60000),(94,'TRX-20261205-004','PRD005',72000,1,72000);
 
 /*Table structure for table `grooming` */
 
@@ -121,6 +125,8 @@ CREATE TABLE `grooming` (
 
 /*Data for the table `grooming` */
 
+insert  into `grooming`(`kode_grooming`,`pelanggan_id`,`kasir_id`,`tanggal`,`total`,`bayar`,`kembalian`,`metode_pembayaran`,`bukti_pembayaran`,`status_pembayaran`,`status`,`dilihat_admin`) values ('GRM-20261202-001',26,NULL,'2026-12-02',50000,0,0,'Cash',NULL,'menunggu','proses',1),('GRM-20261205-001',30,NULL,'2026-12-05',50000,50000,0,'QRIS',NULL,'lunas','proses',1),('GRM-20261205-002',30,NULL,'2026-12-05',50000,50000,0,'QRIS',NULL,'lunas','proses',1),('GRM-20261205-003',30,NULL,'2026-12-05',100000,100000,0,'Cash',NULL,'lunas','proses',1),('GRM-20261209-001',29,NULL,'2026-12-09',50000,50000,0,'QRIS','bukti-1796268102491-284570347.jfif','lunas','selesai',1);
+
 /*Table structure for table `layanan` */
 
 DROP TABLE IF EXISTS `layanan`;
@@ -130,11 +136,11 @@ CREATE TABLE `layanan` (
   `nama_layanan` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `harga` int DEFAULT NULL,
   PRIMARY KEY (`id_layanan`)
-) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `layanan` */
 
-insert  into `layanan`(`id_layanan`,`nama_layanan`,`harga`) values (21,'ofaoi',10000);
+insert  into `layanan`(`id_layanan`,`nama_layanan`,`harga`) values (21,'ofaoi',10000),(22,'Mandi Kucing',50000),(23,'Mandi Anjing Kecil',60000),(24,'Mandi Anjing Besar',90000),(25,'Potong Kuku',20000),(26,'Pembersihan Telinga',25000),(27,'Potong Bulu (Trimming)',80000),(28,'Grooming Lengkap Kucing',120000),(29,'Grooming Lengkap Anjing',150000),(30,'Anti Kutu dan Jamur',70000),(31,'Sikat Gigi dan Perawatan Mulut',30000),(32,'Spa Aromaterapi',100000),(33,'Penitipan Hewan (per hari)',50000);
 
 /*Table structure for table `migrations` */
 
@@ -165,11 +171,11 @@ CREATE TABLE `pelanggan` (
   `foto` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`idpelanggan`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `pelanggan` */
 
-insert  into `pelanggan`(`idpelanggan`,`namapelanggan`,`no_hp`,`alamat`,`foto`,`created_at`) values (25,'odsao','08948374837','padang','pelanggan-1796109584572-868045539.jfif','2026-12-01 14:19:44');
+insert  into `pelanggan`(`idpelanggan`,`namapelanggan`,`no_hp`,`alamat`,`foto`,`created_at`) values (25,'odsao','08948374837','padang','pelanggan-1796109584572-868045539.jfif','2026-12-01 14:19:44'),(26,'adit','08983748574','padang',NULL,'2026-12-02 14:28:05'),(27,'pemilik','09874758473','padang',NULL,'2026-12-02 14:52:51'),(28,'testes','089876543524','padang',NULL,'2026-12-03 10:10:47'),(29,'risky','082318018301','padang',NULL,'2026-12-03 10:20:27'),(30,'tyaa','+6283182117492','Parak Karakah',NULL,'2026-12-05 22:22:34');
 
 /*Table structure for table `produk` */
 
@@ -188,7 +194,45 @@ CREATE TABLE `produk` (
 
 /*Data for the table `produk` */
 
-insert  into `produk`(`kode_produk`,`nama_produk`,`kategori`,`harga`,`stok`,`foto`,`created_at`) values ('PRD001','Whiskas Tuna 1kg','Makanan Kucing',75000,30,'produk-1796098602150-550719806.jfif','2026-12-01 10:18:23');
+insert  into `produk`(`kode_produk`,`nama_produk`,`kategori`,`harga`,`stok`,`foto`,`created_at`) values ('PRD001','Whiskas Tuna 1kg','Makanan Kucing',75000,30,'produk-1796098602150-550719806.jfif','2026-12-01 10:18:23'),('PRD003','Royal Canin Kitten 400gr','Makanan Kucing',62000,20,NULL,'2026-12-02 10:26:19'),('PRD004','Me-O Tuna 1.2kg','Makanan Kucing',48000,27,NULL,'2026-12-02 10:26:19'),('PRD005','Pedigree Beef 1.5kg','Makanan Anjing',72000,17,NULL,'2026-12-02 10:26:19'),('PRD006','Cesar Wet Food 100gr','Makanan Anjing',15000,32,NULL,'2026-12-02 10:26:19'),('PRD007','Pasir Kucing Gumpal 5L','Pasir Kucing',45000,16,NULL,'2026-12-02 10:26:19'),('PRD008','Shampoo Kucing Anti Jamur 200ml','Perawatan',38000,21,NULL,'2026-12-02 10:26:19'),('PRD009','Shampoo Anjing Wangi 250ml','Perawatan',42000,15,NULL,'2026-12-02 10:26:19'),('PRD010','Kalung Lonceng Kucing','Aksesoris',15000,50,NULL,'2026-12-02 10:26:19'),('PRD011','Tali Tuntun Anjing 1.5m','Aksesoris',35000,28,NULL,'2026-12-02 10:26:19'),('PRD012','Mainan Tulang Karet','Aksesoris',20000,35,NULL,'2026-12-02 10:26:19'),('PRD013','Vitamin Bulu Kucing 60 Tablet','Obat & Vitamin',55000,12,NULL,'2026-12-02 10:26:19'),('PRD014','Obat Kutu Tetes Anjing','Obat & Vitamin',65000,16,NULL,'2026-12-02 10:26:19');
+
+/*Table structure for table `registrasi_pending` */
+
+DROP TABLE IF EXISTS `registrasi_pending`;
+
+CREATE TABLE `registrasi_pending` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `email` varchar(100) NOT NULL,
+  `nama_lengkap` varchar(100) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `no_hp` varchar(20) DEFAULT NULL,
+  `alamat` varchar(60) DEFAULT NULL,
+  `password` varchar(255) NOT NULL,
+  `otp` varchar(255) NOT NULL,
+  `percobaan` tinyint NOT NULL DEFAULT '0',
+  `kadaluarsa` datetime NOT NULL,
+  `dikirim_pada` datetime NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+/*Data for the table `registrasi_pending` */
+
+/*Table structure for table `reset_password` */
+
+DROP TABLE IF EXISTS `reset_password`;
+
+CREATE TABLE `reset_password` (
+  `email` varchar(100) NOT NULL,
+  `otp` varchar(255) NOT NULL,
+  `percobaan` tinyint NOT NULL DEFAULT '0',
+  `kadaluarsa` datetime NOT NULL,
+  `dikirim_pada` datetime NOT NULL,
+  PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+/*Data for the table `reset_password` */
 
 /*Table structure for table `stok_expired_log` */
 
@@ -238,6 +282,8 @@ CREATE TABLE `transaksi` (
 
 /*Data for the table `transaksi` */
 
+insert  into `transaksi`(`kode_transaksi`,`pelanggan_id`,`kasir_id`,`tanggal`,`total_bayar`,`bayar`,`kembalian`,`metode_pembayaran`,`jenis_transaksi`,`bukti_pembayaran`,`status_pembayaran`,`status_pesanan`,`waktu_bayar`,`dilihat_admin`) values ('TRX-20261205-001',30,NULL,'2026-12-05',30000,50000,20000,'Cash','offline',NULL,'lunas','Di Terima','2026-12-05 23:20:42',1),('TRX-20261205-002',30,NULL,'2026-12-05',30000,50000,20000,'Cash','offline',NULL,'lunas','Di Terima','2026-12-05 23:22:09',1),('TRX-20261205-003',30,NULL,'2026-12-05',60000,100000,40000,'Cash','offline',NULL,'lunas','Di Terima','2026-12-05 23:22:46',1),('TRX-20261205-004',30,NULL,'2026-12-05',72000,100000,28000,'Cash','offline',NULL,'lunas','Di Terima','2026-12-05 23:24:16',1);
+
 /*Table structure for table `users` */
 
 DROP TABLE IF EXISTS `users`;
@@ -256,11 +302,11 @@ CREATE TABLE `users` (
   UNIQUE KEY `username` (`username`),
   UNIQUE KEY `users_pelanggan_id_unique` (`pelanggan_id`),
   CONSTRAINT `users_pelanggan_id_foreign` FOREIGN KEY (`pelanggan_id`) REFERENCES `pelanggan` (`idpelanggan`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 /*Data for the table `users` */
 
-insert  into `users`(`id`,`nama_lengkap`,`email`,`username`,`password`,`role`,`pelanggan_id`,`created_at`) values (32,'Admin Petshop','admin@petshop.com','admin','$2b$10$ICggT.DxJzzHUI/jpMev2u88A./Nbh12Re44W8ppE1waQ/0HsjGJq','karyawan',NULL,'2026-12-02 08:46:10');
+insert  into `users`(`id`,`nama_lengkap`,`email`,`username`,`password`,`role`,`pelanggan_id`,`created_at`) values (32,'Admin Petshop','admin@petshop.com','admin','$2b$10$ICggT.DxJzzHUI/jpMev2u88A./Nbh12Re44W8ppE1waQ/0HsjGJq','karyawan',NULL,'2026-12-02 08:46:10'),(33,'adit','adit@gmail.com','adit','$2b$10$XqAuriEHug/TNOzE.UupGeq5.jhMi5hVnBwBcoNXNU87MWobln46O','pelanggan',26,'2026-12-02 14:28:05'),(34,'pemilik','pemilik@gmail.com','pemilik','$2b$10$iRYYVh0sQ4IrrzMwKg1x5OHEmCI7.1XfsO7fmJQxsyYkku06frcW6','pimpinan',27,'2026-12-02 14:52:51'),(35,'testes','tes875150@gmail.com','testes','$2b$10$YK5xpp4JeDwJlQVDg4YaD.vAlV8Kf.m5t1kZh7z1kF0HvvuWQzijO','pelanggan',28,'2026-12-03 10:10:47'),(36,'risky','kjkljkjj@gmail.com','risky','$2b$10$6rHbndrRCy8ExKR1xw5DpeupKeAjd360F8ppt0VPQI92iXcLbqyta','pelanggan',29,'2026-12-03 10:20:27'),(37,'tyaa','tyaa81180@gmail.com','tyaa','$2b$10$cPaian5Tlm5nDf/D7W1vre43cY5RTLITCnu4OaQNtplHnY2bfU4Se','pelanggan',30,'2026-12-05 22:22:34');
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
