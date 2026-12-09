@@ -12,7 +12,7 @@ import {
 import PublikLayout from "../../components/publik/PublikLayout";
 import PageHeader from "../../components/publik/PageHeader";
 import { Link } from "react-router-dom";
-import { API, rupiah } from "../../lib/publik";
+import { API, rupiah, waLink } from "../../lib/publik";
 
 const IKON = [Scissors, Sparkles, Droplets, Heart, Smile, Star];
 
@@ -64,15 +64,21 @@ export default function LayananPublik() {
 
   return (
     <PublikLayout>
-      <PageHeader label="Layanan Kami" />
+      <PageHeader
+        label="Layanan Kami"
+        judul="Grooming Lengkap & Penuh Kasih"
+        teks="Pilih perawatan yang sesuai untuk kucing atau anjing kesayanganmu."
+      />
 
       <section className="px-5 pb-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto mb-10 flex max-w-md items-center gap-2 rounded-full bg-white px-5 py-3 shadow focus-within:ring-4 focus-within:ring-[#00B2FF]/30">
             <Search size={18} className="text-slate-400" />
             <input
+              type="search"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
+              aria-label="Cari layanan"
               placeholder="Cari layanan..."
               className="w-full bg-transparent outline-none"
             />
@@ -122,12 +128,25 @@ export default function LayananPublik() {
                       <p className="bb-heading mt-2 text-2xl font-extrabold text-[#0077C8]">
                         {l.harga != null ? rupiah(l.harga) : "Hubungi kami"}
                       </p>
-                      <Link
-                        to={`/booking/${l.id_layanan}`}
-                        className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#0077C8]"
-                      >
-                        Booking sekarang <ArrowRight size={18} />
-                      </Link>
+                      {l.harga != null ? (
+                        <Link
+                          to={`/booking/${l.id_layanan}`}
+                          className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#0077C8]"
+                        >
+                          Booking sekarang <ArrowRight size={18} />
+                        </Link>
+                      ) : (
+                        <a
+                          href={waLink(
+                            `Halo BigBoss Petshop, saya ingin tanya harga layanan ${l.nama_layanan}.`,
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#0077C8]"
+                        >
+                          Tanya via WhatsApp <ArrowRight size={18} />
+                        </a>
+                      )}
                     </div>
                   );
                 })

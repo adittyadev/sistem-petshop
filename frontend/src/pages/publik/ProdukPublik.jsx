@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import PublikLayout from "../../components/publik/PublikLayout";
 import PageHeader from "../../components/publik/PageHeader";
 import ProdukCard from "../../components/publik/ProdukCard";
+import ModalDetailProduk from "../../components/publik/ModalDetailProduk";
 import { API } from "../../lib/publik";
 
 const URUTAN = [
@@ -19,6 +20,7 @@ export default function ProdukPublik() {
   const [kategori, setKategori] = useState("Semua");
   const [urut, setUrut] = useState("terbaru");
   const [percobaan, setPercobaan] = useState(0);
+  const [produkDipilih, setProdukDipilih] = useState(null);
 
   useEffect(() => {
     document.title = "Produk | BigBoss Petshop";
@@ -83,8 +85,8 @@ export default function ProdukPublik() {
     <PublikLayout>
       <PageHeader
         label="Produk Kami"
-        judul="Perlengkapan Terbaik untuk Hewan Kesayangan"
-        teks="Dari makanan sampai aksesoris, temukan yang kamu butuhkan di sini."
+        judul="Perlengkapan Terbaik untuk Anabul"
+        teks="Makanan, vitamin, hingga aksesoris terkurasi siap kirim untuk area Padang."
       />
 
       <section className="px-5 pb-24">
@@ -94,8 +96,10 @@ export default function ProdukPublik() {
             <div className="flex flex-1 items-center gap-2 rounded-full bg-white px-5 py-3 shadow focus-within:ring-4 focus-within:ring-[#00B2FF]/30">
               <Search size={18} className="text-slate-400" />
               <input
+                type="search"
                 value={cari}
                 onChange={(e) => setCari(e.target.value)}
+                aria-label="Cari produk"
                 placeholder="Cari nama atau kode produk..."
                 className="w-full bg-transparent outline-none"
               />
@@ -150,7 +154,7 @@ export default function ProdukPublik() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {loading ? (
                 Array.from({ length: 8 }).map((_, i) => (
                   <div
@@ -170,6 +174,7 @@ export default function ProdukPublik() {
                     key={p.kode_produk}
                     produk={p}
                     delay={(i % 8) * 70}
+                    onPesan={setProdukDipilih}
                   />
                 ))
               )}
@@ -177,6 +182,14 @@ export default function ProdukPublik() {
           )}
         </div>
       </section>
+
+      {produkDipilih && (
+        <ModalDetailProduk
+          key={produkDipilih.kode_produk}
+          produk={produkDipilih}
+          onTutup={() => setProdukDipilih(null)}
+        />
+      )}
     </PublikLayout>
   );
 }

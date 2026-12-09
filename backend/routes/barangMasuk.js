@@ -91,6 +91,8 @@ router.post("/", async (req, res) => {
       .status(400)
       .json({ success: false, message: "Tambahkan minimal satu produk" });
 
+  const hariIni = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD
+
   const baris = [];
   for (const it of items) {
     const jumlah = Number.parseInt(it.jumlah, 10);
@@ -101,11 +103,14 @@ router.post("/", async (req, res) => {
         message: "Setiap baris wajib berisi produk, harga, dan jumlah (> 0)",
       });
     }
+    const tanggalExpired = it.tanggal_expired || null;
     baris.push({
       produk_id: it.produk_id,
       jumlah,
       harga,
-      tanggal_expired: it.tanggal_expired || null,
+      tanggal_expired: tanggalExpired,
+      // Expired hari ini masih layak, hanya yang sebelum hari ini yang ditolak
+      sudah_expired: !!tanggalExpired && tanggalExpired < hariIni,
     });
   }
 
@@ -126,28 +131,36 @@ router.post("/", async (req, res) => {
         `INSERT INTO detail_barang_masuk
            (barang_masuk_id, produk_id, harga, jumlah, jumlah_tersisa,
             tanggal_expired, status_expired, total)
-         VALUES (?, ?, ?, ?, ?, ?, 0, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           kode,
           b.produk_id,
           b.harga,
           b.jumlah,
-          b.jumlah,
+          b.sudah_expired ? 0 : b.jumlah, // jumlah_tersisa
           b.tanggal_expired,
+          b.sudah_expired ? 1 : 0, // status_expired
           b.harga * b.jumlah,
         ],
       );
 
-      await conn.query(
-        "UPDATE produk SET stok = stok + ? WHERE kode_produk = ?",
-        [b.jumlah, b.produk_id],
-      );
+      // Stok hanya bertambah kalau barang belum expired
+      if (!b.sudah_expired) {
+        await conn.query(
+          "UPDATE produk SET stok = stok + ? WHERE kode_produk = ?",
+          [b.jumlah, b.produk_id],
+        );
+      }
     }
 
     await conn.commit();
+
+    const jumlahExpired = baris.filter((b) => b.sudah_expired).length;
     res.status(201).json({
       success: true,
-      message: "Barang masuk berhasil disimpan",
+      message: jumlahExpired
+        ? `Barang masuk disimpan, ${jumlahExpired} produk sudah expired dan tidak masuk stok`
+        : "Barang masuk berhasil disimpan",
       kode,
     });
   } catch (error) {

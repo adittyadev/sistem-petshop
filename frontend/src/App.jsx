@@ -35,6 +35,8 @@ import BookingLayanan from "./pages/publik/BookingLayanan";
 import PesanProduk from "./pages/publik/PesanProduk";
 import KeranjangProvider from "./context/KeranjangProvider";
 import LupaPassword from "./pages/auth/LupaPassword";
+import Diagnosa from "./pages/karyawan/diagnosa/Diagnosa";
+import DiagnosaPublik from "./pages/diagnosa/Diagnosa";
 
 function App() {
   return (
@@ -44,6 +46,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/layanan" element={<LayananPublik />} />
           <Route path="/produk" element={<ProdukPublik />} />
+          <Route path="/diagnosa" element={<DiagnosaPublik />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/lupa-password" element={<LupaPassword />} />
@@ -107,6 +110,7 @@ function App() {
                 <Route path="grooming" element={<Grooming />} />
                 <Route path="grooming/tambah" element={<FormGrooming />} />
                 <Route path="grooming/:kode" element={<DetailGrooming />} />
+                <Route path="diagnosa" element={<Diagnosa />} />
               </Route>
             </Route>
           </Route>

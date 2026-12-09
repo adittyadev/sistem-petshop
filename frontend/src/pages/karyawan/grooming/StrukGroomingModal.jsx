@@ -27,7 +27,7 @@ export default function StrukGroomingModal({ kode, tutup }) {
   const daftar = trx?.layanan_list || trx?.items || trx?.detail || trx?.layanan;
   const items = Array.isArray(daftar)
     ? daftar.map((l) => ({
-        nama: l.nama_layanan || l.nama,
+        nama: l.jenis_layanan || l.nama_layanan || l.nama,
         harga: l.harga ?? l.harga_satuan ?? 0,
       }))
     : typeof daftar === "string"
@@ -103,7 +103,7 @@ export default function StrukGroomingModal({ kode, tutup }) {
                 <div style={{ fontWeight: "bold", fontSize: 14 }}>
                   BIGBOSS PETSHOP
                 </div>
-                <div>Jl. Contoh No. 1, Pekanbaru</div>
+                <div>Jl. Simpang Haru, Padang</div>
                 <div>Telp. 0812-0000-0000</div>
               </div>
 
@@ -111,10 +111,23 @@ export default function StrukGroomingModal({ kode, tutup }) {
 
               <div>No &nbsp;&nbsp;: {trx.kode_grooming || kode}</div>
               <div>Tgl &nbsp;&nbsp;: {tanggalID(trx.tanggal)}</div>
-              <div>Plgn &nbsp;: {trx.namapelanggan || "Umum"}</div>
               <div>Bayar : {trx.metode_pembayaran || "-"}</div>
 
               <div style={garis} />
+
+              <div style={{ fontWeight: "bold", marginBottom: 2 }}>
+                PELANGGAN
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <span style={{ width: 48, flexShrink: 0 }}>Nama</span>
+                <span>: {trx.namapelanggan || "Umum"}</span>
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <span style={{ width: 48, flexShrink: 0 }}>Alamat</span>
+                <span style={{ wordBreak: "break-word" }}>
+                  : {trx.alamat || "-"}
+                </span>
+              </div>
 
               {items.map((it, i) => (
                 <div key={i} style={{ ...baris, marginBottom: 4 }}>

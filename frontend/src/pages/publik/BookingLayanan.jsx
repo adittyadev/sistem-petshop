@@ -142,7 +142,7 @@ export default function BookingLayanan() {
     }
   };
 
-  const hariIni = new Date().toISOString().split("T")[0];
+  const hariIni = new Date().toLocaleDateString("sv-SE");
   const total = layanan?.harga != null ? rupiah(layanan.harga) : "-";
 
   return (

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { MapPin } from "lucide-react";
 import { getToken, getUser, simpanSesi } from "../../lib/auth";
+import ModalAlamat from "../../components/ModalAlamat";
 
 const API = "http://localhost:5000";
 
 const input =
-  "w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-[#E91E8C] focus:ring-4 focus:ring-[#E91E8C]/15 disabled:bg-slate-100 disabled:text-slate-500";
+  "w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-[#00B2FF] focus:ring-4 focus:ring-[#00B2FF]/15 disabled:bg-slate-100 disabled:text-slate-500";
 
 const Pesan = ({ pesan }) =>
   pesan && (
@@ -22,6 +24,7 @@ export default function Profil() {
   const [akun, setAkun] = useState({ email: "", username: "", foto: null });
   const [pesanProfil, setPesanProfil] = useState(null);
   const [simpanProfil, setSimpanProfil] = useState(false);
+  const [modalAlamat, setModalAlamat] = useState(false);
 
   const [pw, setPw] = useState({
     password_lama: "",
@@ -119,7 +122,7 @@ export default function Profil() {
                 className="h-16 w-16 rounded-full object-cover"
               />
             ) : (
-              <div className="grid h-16 w-16 place-items-center rounded-full bg-[#FFE600] text-2xl">
+              <div className="grid h-16 w-16 place-items-center rounded-full bg-[#00B2FF]/20 text-2xl">
                 🐾
               </div>
             )}
@@ -162,12 +165,21 @@ export default function Profil() {
           </div>
           <div>
             <label className="mb-1 block text-sm font-semibold">Alamat</label>
-            <input
-              className={input}
-              maxLength={60}
-              value={form.alamat}
-              onChange={(e) => setForm({ ...form, alamat: e.target.value })}
-            />
+            <div className="flex gap-2">
+              <input
+                className={input}
+                maxLength={255}
+                value={form.alamat}
+                onChange={(e) => setForm({ ...form, alamat: e.target.value })}
+              />
+              <button
+                type="button"
+                onClick={() => setModalAlamat(true)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 font-bold text-white transition hover:bg-[#E91E8C]"
+              >
+                <MapPin size={18} /> Peta
+              </button>
+            </div>
           </div>
 
           <button
@@ -225,6 +237,12 @@ export default function Profil() {
           </button>
         </form>
       </div>
+
+      <ModalAlamat
+        buka={modalAlamat}
+        onTutup={() => setModalAlamat(false)}
+        onPilih={(a) => setForm((f) => ({ ...f, alamat: a }))}
+      />
     </div>
   );
 }

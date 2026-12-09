@@ -19,6 +19,9 @@ import groomingRoutes from "./routes/grooming.js";
 import sayaRoutes from "./routes/saya.js";
 import laporanRouter from "./routes/laporan.js";
 import dashboardRoutes from "./routes/dashboard.js";
+import testimoniRoutes from "./routes/testimoni.js";
+import ulasanRoutes from "./routes/ulasan.js";
+import diagnosaRoutes from "./routes/diagnosa.js";
 
 dotenv.config();
 
@@ -63,6 +66,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/produk", publikBaca, produkRoutes);
 app.use("/api/layanan", publikBaca, layananRoutes);
 
+// Testimoni & ulasan produk (GET publik, POST pelanggan)
+app.use("/api/testimoni", testimoniRoutes);
+app.use("/api/ulasan", ulasanRoutes);
+
 // Hanya karyawan
 app.use("/api/pelanggan", hanyaKaryawan, pelangganRoutes);
 app.use("/api/barang-masuk", hanyaKaryawan, barangMasukRoutes);
@@ -72,6 +79,7 @@ app.use("/api/grooming", hanyaKaryawan, groomingRoutes);
 app.use("/api/saya", hanyaPelanggan, sayaRoutes);
 
 app.use("/api/dashboard", hanyaKaryawan, dashboardRoutes);
+app.use("/api/diagnosa", diagnosaRoutes);
 
 const PORT = process.env.PORT || 5000;
 

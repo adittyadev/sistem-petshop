@@ -161,7 +161,9 @@ export default function KeranjangProvider({ children }) {
         customClass: { container: "!z-[100]" },
       }).then((r) => {
         if (r.isConfirmed) {
-          navigate("/login", { state: { dari: location.pathname } });
+          navigate("/login", {
+            state: { dari: location.pathname + location.search },
+          });
         } else {
           sessionStorage.removeItem(KUNCI_TUNDA);
         }

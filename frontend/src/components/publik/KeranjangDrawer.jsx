@@ -97,7 +97,7 @@ export default function KeranjangDrawer() {
                 Keranjangmu masih kosong
               </p>
               <p className="mt-1 text-sm text-slate-500">
-                Yuk pilih perlengkapan untuk si bulu.
+                Yuk pilih perlengkapan untuk anabul kesayanganmu.
               </p>
               <button
                 onClick={belanja}

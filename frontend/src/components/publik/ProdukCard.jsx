@@ -1,8 +1,11 @@
-import { API, rupiah } from "../../lib/publik";
-import TombolKeranjang from "./TombolKeranjang";
+import { useState } from "react";
+import { ShoppingBag } from "lucide-react";
+import { API, rupiah, waLink } from "../../lib/publik";
 
-export default function ProdukCard({ produk: p, delay = 0 }) {
+export default function ProdukCard({ produk: p, delay = 0, onPesan }) {
+  const [imgError, setImgError] = useState(false);
   const habis = p.stok <= 0;
+  const tanpaHarga = p.harga == null;
 
   return (
     <div
@@ -10,11 +13,12 @@ export default function ProdukCard({ produk: p, delay = 0 }) {
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-sky-100 to-blue-100">
-        {p.foto ? (
+        {p.foto && !imgError ? (
           <img
             src={`${API}/uploads/produk/${p.foto}`}
             alt={p.nama_produk}
             loading="lazy"
+            onError={() => setImgError(true)}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
           />
         ) : (
@@ -52,8 +56,26 @@ export default function ProdukCard({ produk: p, delay = 0 }) {
             <span className="mt-4 block rounded-xl bg-slate-200 py-2.5 text-center text-sm font-bold text-slate-500">
               Belum tersedia
             </span>
+          ) : tanpaHarga ? (
+            <a
+              href={waLink(
+                `Halo BigBoss Petshop, saya ingin tanya harga produk ${p.nama_produk}.`,
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 block rounded-xl bg-[#050505] py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
+            >
+              Tanya via WhatsApp
+            </a>
           ) : (
-            <TombolKeranjang produk={p} />
+            <button
+              type="button"
+              onClick={() => onPesan?.(p)}
+              className="bb-shine mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#050505] py-2.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
+            >
+              <ShoppingBag size={16} />
+              Pesan Sekarang
+            </button>
           )}
         </div>
       </div>

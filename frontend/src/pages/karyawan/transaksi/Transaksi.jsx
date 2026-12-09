@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, Receipt } from "lucide-react";
 import DetailTransaksiModal from "./DetailTransaksiModal";
 import StrukModal from "./StrukModal";
+import { konfirmasi, toast } from "../../../lib/alert";
 
 const API = "http://localhost:5000";
+const URUTAN = ["Di Siapkan", "Di Antar", "Di Terima"];
 
 const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const tanggalID = (t) =>
@@ -22,34 +25,71 @@ const warnaPesanan = {
 export default function Transaksi() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [filter, setFilter] = useState("semua");
   const [kodeDipilih, setKodeDipilih] = useState(null);
+  const [proses, setProses] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
-
-  const [kodeStruk, setKodeStruk] = useState(null);
-
-  useEffect(() => {
-    const kode = location.state?.kodeStruk;
-
-    console.log("KODE DARI NAVIGASI:", kode);
-
-    if (kode) {
-      setKodeStruk(kode);
-    }
-  }, [location.state]); 
+  const [kodeStruk, setKodeStruk] = useState(
+    () => location.state?.kodeStruk || null,
+  );
 
   const muat = () =>
     fetch(`${API}/api/transaksi`)
       .then((res) => res.json())
-      .then((json) => setData(json.data))
+      .then((json) => {
+        setError("");
+        setData(json.data || []);
+      })
+      .catch(() =>
+        setError("Gagal memuat data transaksi. Pastikan server berjalan."),
+      )
       .finally(() => setLoading(false));
 
   useEffect(() => {
     muat();
   }, []);
 
-  // Tutup modal lalu segarkan daftar (badge "Baru" dan status ikut diperbarui)
+  const ubah = async (kode, aksi, body, pesan) => {
+    if (!(await konfirmasi(pesan))) return;
+
+    setProses(kode);
+    try {
+      const res = await fetch(`${API}/api/transaksi/${kode}/${aksi}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const json = await res.json();
+      toast(json.message, json.success ? "success" : "error");
+      if (json.success) await muat();
+    } catch {
+      toast("Gagal menghubungi server", "error");
+    } finally {
+      setProses(null);
+    }
+  };
+
+  const verifikasi = (kode) =>
+    ubah(kode, "verifikasi", null, {
+      judul: "Verifikasi pembayaran?",
+      teks: `Transaksi ${kode} akan ditandai Lunas dan tidak bisa diubah lagi.`,
+      ya: "Ya, verifikasi",
+    });
+
+  const ubahPesanan = (kode, status) =>
+    ubah(
+      kode,
+      "status",
+      { status_pesanan: status },
+      {
+        judul: "Ubah status pesanan?",
+        teks: `Status pesanan ${kode} akan diubah menjadi "${status}".`,
+        ya: "Ya, ubah",
+      },
+    );
+
   const tutupModal = () => {
     setKodeDipilih(null);
     muat();
@@ -69,17 +109,28 @@ export default function Transaksi() {
       aktif ? "bg-slate-900 text-white" : "bg-gray-200"
     }`;
 
+  const selectBadge =
+    "rounded-full px-2 py-1 text-xs font-medium outline-none disabled:cursor-not-allowed disabled:appearance-none";
+
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Transaksi Penjualan</h1>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-slate-800">
+          Transaksi Penjualan
+        </h1>
         <Link
           to="/karyawan/transaksi/tambah"
-          className="bg-yellow-400 hover:bg-yellow-500 font-semibold px-4 py-2 rounded-lg"
+          className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700"
         >
           + Transaksi Baru
         </Link>
       </div>
+
+      {error && (
+        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
+          {error}
+        </p>
+      )}
 
       <div className="flex gap-2 mb-4">
         <button
@@ -125,58 +176,89 @@ export default function Transaksi() {
                 </td>
               </tr>
             ) : (
-              tampil.map((t) => (
-                <tr key={t.kode_transaksi} className="border-t">
-                  <td className="p-3 whitespace-nowrap">
-                    {t.kode_transaksi}
-                    {!t.dilihat_admin && (
-                      <span className="ml-2 px-2 py-0.5 rounded-full bg-red-500 text-white text-xs">
-                        Baru
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-3">{tanggalID(t.tanggal)}</td>
-                  <td className="p-3">{t.namapelanggan || "Umum"}</td>
-                  <td className="p-3 whitespace-nowrap">
-                    {rupiah(t.total_bayar)}
-                  </td>
-                  <td className="p-3">{t.metode_pembayaran}</td>
-                  <td className="p-3 capitalize">{t.jenis_transaksi}</td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${warnaPembayaran[t.status_pembayaran]}`}
-                    >
-                      {t.status_pembayaran}
-                    </span>
-                  </td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${warnaPesanan[t.status_pesanan] || ""}`}
-                    >
-                      {t.status_pesanan || "-"}
-                    </span>
-                  </td>
-                  <td className="p-3">
-                    <button
-                      onClick={() => setKodeDipilih(t.kode_transaksi)}
-                      className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded"
-                    >
-                      Detail
-                    </button>
-                  </td>
-                </tr>
-              ))
+              tampil.map((t) => {
+                const lunas = t.status_pembayaran === "lunas";
+                const statusPesanan = t.status_pesanan || "Di Siapkan";
+                const berikut = URUTAN[URUTAN.indexOf(statusPesanan) + 1];
+                const sibuk = proses === t.kode_transaksi;
+
+                return (
+                  <tr key={t.kode_transaksi} className="border-t">
+                    <td className="p-3 whitespace-nowrap">
+                      {t.kode_transaksi}
+                      {!t.dilihat_admin && (
+                        <span className="ml-2 px-2 py-0.5 rounded-full bg-red-500 text-white text-xs">
+                          Baru
+                        </span>
+                      )}
+                    </td>
+                    <td className="p-3">{tanggalID(t.tanggal)}</td>
+                    <td className="p-3">{t.namapelanggan || "Umum"}</td>
+                    <td className="p-3 whitespace-nowrap">
+                      {rupiah(t.total_bayar)}
+                    </td>
+                    <td className="p-3">{t.metode_pembayaran}</td>
+                    <td className="p-3 capitalize">{t.jenis_transaksi}</td>
+
+                    {/* Pembayaran: bisa diubah ke lunas, setelah lunas terkunci */}
+                    <td className="p-3">
+                      <select
+                        value={t.status_pembayaran}
+                        disabled={lunas || sibuk}
+                        onChange={(e) =>
+                          e.target.value === "lunas" &&
+                          verifikasi(t.kode_transaksi)
+                        }
+                        className={`${selectBadge} ${warnaPembayaran[t.status_pembayaran]} ${lunas ? "" : "cursor-pointer"}`}
+                      >
+                        <option value="menunggu">Menunggu</option>
+                        <option value="lunas">Lunas</option>
+                      </select>
+                    </td>
+
+                    {/* Pesanan: hanya bisa maju setelah lunas, terkunci di "Di Terima" */}
+                    <td className="p-3">
+                      <select
+                        value={statusPesanan}
+                        disabled={!lunas || !berikut || sibuk}
+                        onChange={(e) =>
+                          ubahPesanan(t.kode_transaksi, e.target.value)
+                        }
+                        className={`${selectBadge} ${warnaPesanan[statusPesanan] || ""} ${lunas && berikut ? "cursor-pointer" : ""}`}
+                      >
+                        <option value={statusPesanan}>{statusPesanan}</option>
+                        {berikut && <option value={berikut}>{berikut}</option>}
+                      </select>
+                    </td>
+
+                    <td className="p-3">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setKodeDipilih(t.kode_transaksi)}
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded"
+                        >
+                          <Eye size={14} /> Detail
+                        </button>
+                        {lunas && (
+                          <button
+                            onClick={() => setKodeStruk(t.kode_transaksi)}
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-slate-900 hover:bg-slate-700 text-white rounded"
+                          >
+                            <Receipt size={14} /> Struk
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
       </div>
 
       {kodeDipilih && (
-        <DetailTransaksiModal
-          kode={kodeDipilih}
-          tutup={tutupModal}
-          onBerubah={muat}
-        />
+        <DetailTransaksiModal kode={kodeDipilih} tutup={tutupModal} />
       )}
 
       {kodeStruk && (
@@ -184,10 +266,7 @@ export default function Transaksi() {
           kode={kodeStruk}
           tutup={() => {
             setKodeStruk(null);
-            navigate(location.pathname, {
-              replace: true,
-              state: null,
-            });
+            navigate(location.pathname, { replace: true, state: null });
             muat();
           }}
         />

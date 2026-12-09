@@ -35,7 +35,6 @@ export default function StrukModal({ kode, tutup }) {
       });
   }, [kode]);
 
-  // Sesuaikan nama field item dengan API kamu
   const items = trx?.items || trx?.detail || [];
 
   const cetak = () => {
@@ -98,9 +97,9 @@ export default function StrukModal({ kode, tutup }) {
             >
               <div style={{ textAlign: "center", marginBottom: 8 }}>
                 <div style={{ fontWeight: "bold", fontSize: 14 }}>
-                  NAMA TOKO ANDA
+                  BIGBOSS PETSHOP
                 </div>
-                <div>Jl. Contoh No. 1, Pekanbaru</div>
+                <div>Jl. Simpang Haru, Padang</div>
                 <div>Telp. 0812-0000-0000</div>
               </div>
 
@@ -108,8 +107,23 @@ export default function StrukModal({ kode, tutup }) {
 
               <div>No &nbsp;&nbsp;: {trx.kode_transaksi}</div>
               <div>Tgl &nbsp;&nbsp;: {tanggalID(trx.tanggal)}</div>
-              <div>Plgn &nbsp;: {trx.namapelanggan || "Umum"}</div>
               <div>Bayar : {trx.metode_pembayaran}</div>
+
+              <div style={{ borderTop: "1px dashed #000", margin: "6px 0" }} />
+
+              <div style={{ fontWeight: "bold", marginBottom: 2 }}>
+                PELANGGAN
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <span style={{ width: 48, flexShrink: 0 }}>Nama</span>
+                <span>: {trx.namapelanggan || "Umum"}</span>
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <span style={{ width: 48, flexShrink: 0 }}>Alamat</span>
+                <span style={{ wordBreak: "break-word" }}>
+                  : {trx.alamat || "-"}
+                </span>
+              </div>
 
               <div style={{ borderTop: "1px dashed #000", margin: "6px 0" }} />
 

@@ -71,6 +71,7 @@ export default function PesanProduk() {
   const [bukti, setBukti] = useState(null);
   const [modalProduk, setModalProduk] = useState(false);
   const [cari, setCari] = useState("");
+  const [alamat, setAlamat] = useState("");
 
   useEffect(() => {
     document.title = "Pesan Produk | BigBoss Petshop";
@@ -98,6 +99,15 @@ export default function PesanProduk() {
       .finally(() => setLoading(false));
   }, [kode, dariKeranjang]);
 
+  useEffect(() => {
+    fetch(`${API}/api/saya/profil`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    })
+      .then((r) => r.json())
+      .then((json) => setAlamat(json.data?.alamat || ""))
+      .catch(() => {});
+  }, []);
+
   const subtotal = items.reduce(
     (n, it) => n + (it.produk.harga ?? 0) * it.jumlah,
     0,
@@ -105,7 +115,12 @@ export default function PesanProduk() {
   const total = items.length ? rupiah(subtotal) : "-";
   const totalJumlah = items.reduce((n, it) => n + it.jumlah, 0);
 
-  // Produk yang bisa ditambahkan: belum ada di pesanan, ada harga, cocok pencarian
+  const luarPadang =
+    alamat.trim() !== "" &&
+    !/\bpadang\b(?!\s+(panjang|pariaman|sidempuan|lawas|aro|hilir))/i.test(
+      alamat,
+    );
+
   const pilihan = useMemo(() => {
     const kata = cari.trim().toLowerCase();
     const dipakai = new Set(items.map((it) => it.produk.kode_produk));
@@ -413,6 +428,21 @@ export default function PesanProduk() {
                     </span>
                   </div>
 
+                  {luarPadang && (
+                    <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+                      <p className="font-semibold">
+                        Mohon maaf, saat ini pengantaran kami masih dalam
+                        jangkauan Kota Padang.
+                      </p>
+                      <Link
+                        to="/akun/profil"
+                        className="mt-1.5 inline-block font-bold text-[#0077C8] underline"
+                      >
+                        Ubah alamat di Profil &rarr;
+                      </Link>
+                    </div>
+                  )}
+
                   {error && (
                     <p className="mt-4 text-sm font-semibold text-red-600">
                       {error}
@@ -420,7 +450,7 @@ export default function PesanProduk() {
                   )}
 
                   <button
-                    disabled={kirim || items.length === 0}
+                    disabled={kirim || items.length === 0 || luarPadang}
                     className="bb-shine mt-6 w-full rounded-full bg-[#050505] py-3.5 font-bold text-white shadow-lg transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {kirim ? "Memproses..." : "Konfirmasi Pesanan"}
@@ -432,7 +462,6 @@ export default function PesanProduk() {
         </div>
       </section>
 
-      {/* Modal pilih produk lain */}
       {modalProduk && (
         <div
           className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/60 p-4 backdrop-blur-sm"

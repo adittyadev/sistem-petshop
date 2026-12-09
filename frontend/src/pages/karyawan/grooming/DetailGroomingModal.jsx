@@ -7,24 +7,17 @@ const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const tanggalID = (t) =>
   t ? new Date(t + "T00:00:00").toLocaleDateString("id-ID") : "-";
 
-export default function DetailGroomingModal({ kode, tutup, onBerubah }) {
+export default function DetailGroomingModal({ kode, tutup }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
-  const [proses, setProses] = useState(false);
-
-  const muat = async () => {
-    try {
-      const res = await fetch(`${API}/api/grooming/${kode}`);
-      const json = await res.json();
-      if (!json.success) return setError(json.message);
-      setData(json.data);
-    } catch {
-      setError("Gagal menghubungi server");
-    }
-  };
 
   useEffect(() => {
-    muat();
+    fetch(`${API}/api/grooming/${kode}`)
+      .then((res) => res.json())
+      .then((json) =>
+        json.success ? setData(json.data) : setError(json.message),
+      )
+      .catch(() => setError("Gagal menghubungi server"));
   }, [kode]);
 
   // Tutup dengan Esc, kunci scroll halaman selama modal terbuka
@@ -38,39 +31,6 @@ export default function DetailGroomingModal({ kode, tutup, onBerubah }) {
       document.body.style.overflow = lama;
     };
   }, [tutup]);
-
-  const kirim = async (url, body) => {
-    setProses(true);
-    try {
-      const res = await fetch(`${API}/api/grooming/${kode}/${url}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      const json = await res.json();
-      alert(json.message);
-      if (json.success) {
-        await muat();
-        onBerubah?.();
-      }
-    } finally {
-      setProses(false);
-    }
-  };
-
-  const verifikasi = () => {
-    if (confirm("Verifikasi pembayaran grooming ini?")) kirim("verifikasi");
-  };
-
-  const ubahStatus = (status) => {
-    const teks = status === "selesai" ? "menandai SELESAI" : "MEMBATALKAN";
-    if (
-      confirm(
-        `Yakin ingin ${teks} grooming ini? Status tidak bisa diubah lagi.`,
-      )
-    )
-      kirim("status", { status });
-  };
 
   const info = (label, nilai) => (
     <div>
@@ -166,51 +126,12 @@ export default function DetailGroomingModal({ kode, tutup, onBerubah }) {
                   </tfoot>
                 </table>
               </div>
-
-              {data.status === "proses" &&
-                data.status_pembayaran === "menunggu" && (
-                  <p className="mt-3 text-sm text-gray-500">
-                    Verifikasi pembayaran dulu sebelum menandai selesai.
-                  </p>
-                )}
             </>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap justify-end gap-2 border-t px-6 py-4">
-          {data?.status === "proses" && (
-            <>
-              {data.status_pembayaran === "menunggu" && (
-                <button
-                  onClick={verifikasi}
-                  disabled={proses}
-                  className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
-                >
-                  Verifikasi Pembayaran
-                </button>
-              )}
-
-              {data.status_pembayaran === "lunas" && (
-                <button
-                  onClick={() => ubahStatus("selesai")}
-                  disabled={proses}
-                  className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white disabled:opacity-50"
-                >
-                  Tandai Selesai
-                </button>
-              )}
-
-              <button
-                onClick={() => ubahStatus("batal")}
-                disabled={proses}
-                className="rounded-lg bg-red-500 px-4 py-2 font-semibold text-white disabled:opacity-50"
-              >
-                Batalkan
-              </button>
-            </>
-          )}
-
+        <div className="flex justify-end border-t px-6 py-4">
           <button
             onClick={tutup}
             className="rounded-lg bg-gray-200 px-4 py-2 font-medium"

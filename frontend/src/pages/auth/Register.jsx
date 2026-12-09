@@ -4,6 +4,7 @@ import { User, Mail, AtSign, Phone, MapPin } from "lucide-react";
 import Swal from "sweetalert2";
 import AuthLayout, { Field, PasswordField } from "./AuthLayout";
 import { getToken, getUser } from "../../lib/auth";
+import ModalAlamat from "../../components/ModalAlamat";
 
 const API = "http://localhost:5000";
 const JEDA_KIRIM_ULANG = 60; // detik
@@ -49,6 +50,7 @@ export default function Register() {
   const [detik, setDetik] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [modalAlamat, setModalAlamat] = useState(false);
 
   // Hitung mundur tombol kirim ulang
   useEffect(() => {
@@ -219,112 +221,133 @@ export default function Register() {
     );
   }
 
-  // ---------- Tahap form ----------
   return (
-    <AuthLayout
-      judul="Buat Akun Baru"
-      subjudul="Daftar gratis dan nikmati layanan BigBoss Petshop."
-    >
-      <form onSubmit={handleDaftar} className="space-y-4">
-        {pesanError}
+    <>
+      <AuthLayout
+        judul="Buat Akun Baru"
+        subjudul="Daftar gratis dan nikmati layanan BigBoss Petshop."
+      >
+        <form onSubmit={handleDaftar} className="space-y-4">
+          {pesanError}
 
-        <Field
-          ikon={User}
-          name="nama_lengkap"
-          placeholder="Nama lengkap"
-          maxLength={100}
-          autoComplete="name"
-          value={form.nama_lengkap}
-          onChange={handleChange}
-          required
-        />
-        <Field
-          ikon={Mail}
-          type="email"
-          name="email"
-          placeholder="Email"
-          maxLength={100}
-          autoComplete="email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <Field
-          ikon={AtSign}
-          name="username"
-          placeholder="Username"
-          maxLength={50}
-          autoComplete="username"
-          value={form.username}
-          onChange={handleChange}
-          required
-        />
-        <Field
-          ikon={Phone}
-          name="no_hp"
-          placeholder="No. HP (opsional)"
-          maxLength={20}
-          autoComplete="tel"
-          value={form.no_hp}
-          onChange={handleChange}
-        />
-        <Field
-          ikon={MapPin}
-          name="alamat"
-          placeholder="Alamat (opsional, maks. 60 karakter)"
-          maxLength={60}
-          value={form.alamat}
-          onChange={handleChange}
-        />
-
-        <div>
-          <PasswordField
-            name="password"
-            placeholder="Password (huruf besar, kecil, angka)"
-            autoComplete="new-password"
-            value={form.password}
+          <Field
+            ikon={User}
+            name="nama_lengkap"
+            placeholder="Nama lengkap"
+            maxLength={100}
+            autoComplete="name"
+            value={form.nama_lengkap}
             onChange={handleChange}
             required
           />
-          {errorPassword && (
-            <p className="bb-pop mt-1.5 pl-1 text-xs font-semibold text-red-600">
-              {errorPassword}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <PasswordField
-            name="konfirmasi"
-            placeholder="Ulangi password"
-            autoComplete="new-password"
-            value={form.konfirmasi}
+          <Field
+            ikon={Mail}
+            type="email"
+            name="email"
+            placeholder="Email"
+            maxLength={100}
+            autoComplete="email"
+            value={form.email}
             onChange={handleChange}
             required
           />
-          {errorKonfirmasi && (
-            <p className="bb-pop mt-1.5 pl-1 text-xs font-semibold text-red-600">
-              {errorKonfirmasi}
-            </p>
-          )}
-        </div>
+          <Field
+            ikon={AtSign}
+            name="username"
+            placeholder="Username"
+            maxLength={50}
+            autoComplete="username"
+            value={form.username}
+            onChange={handleChange}
+            required
+          />
+          <Field
+            ikon={Phone}
+            name="no_hp"
+            placeholder="No. HP (opsional)"
+            maxLength={20}
+            autoComplete="tel"
+            value={form.no_hp}
+            onChange={handleChange}
+          />
+          <div className="flex gap-2">
+            <div className="min-w-0 flex-1">
+              <Field
+                ikon={MapPin}
+                name="alamat"
+                placeholder="Alamat (opsional)"
+                maxLength={255}
+                value={form.alamat}
+                onChange={handleChange}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setModalAlamat(true)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#050505] px-4 font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
+            >
+              <MapPin size={18} /> Peta
+            </button>
+          </div>
 
-        <button
-          type="submit"
-          disabled={loading || !!errorPassword || !!errorKonfirmasi}
-          className={kelasTombol}
-        >
-          {loading && <Spinner />}
-          {loading ? "Mengirim kode..." : "Daftar"}
-        </button>
-      </form>
+          <div>
+            <PasswordField
+              name="password"
+              placeholder="Password (huruf besar, kecil, angka)"
+              autoComplete="new-password"
+              value={form.password}
+              onChange={handleChange}
+              required
+            />
+            {errorPassword && (
+              <p className="bb-pop mt-1.5 pl-1 text-xs font-semibold text-red-600">
+                {errorPassword}
+              </p>
+            )}
+          </div>
 
-      <p className="mt-6 text-center text-slate-600">
-        Sudah punya akun?{" "}
-        <Link to="/login" className="font-bold text-[#0077C8] hover:underline">
-          Masuk
-        </Link>
-      </p>
-    </AuthLayout>
+          <div>
+            <PasswordField
+              name="konfirmasi"
+              placeholder="Ulangi password"
+              autoComplete="new-password"
+              value={form.konfirmasi}
+              onChange={handleChange}
+              required
+            />
+            {errorKonfirmasi && (
+              <p className="bb-pop mt-1.5 pl-1 text-xs font-semibold text-red-600">
+                {errorKonfirmasi}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !!errorPassword || !!errorKonfirmasi}
+            className={kelasTombol}
+          >
+            {loading && <Spinner />}
+            {loading ? "Mengirim kode..." : "Daftar"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-slate-600">
+          Sudah punya akun?{" "}
+          <Link
+            to="/login"
+            className="font-bold text-[#0077C8] hover:underline"
+          >
+            Masuk
+          </Link>
+        </p>
+      </AuthLayout>
+
+      <ModalAlamat
+        buka={modalAlamat}
+        onTutup={() => setModalAlamat(false)}
+        onPilih={(a) => setForm((f) => ({ ...f, alamat: a }))}
+      />
+    </>
   );
 }

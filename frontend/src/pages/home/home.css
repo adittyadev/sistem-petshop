@@ -282,3 +282,99 @@
   background: #00b2ff;
   color: #000;
 }
+
+/* ===== KARTU 3D (tambahkan di bagian bawah home.css) ===== */
+
+.bb-3d-wrap {
+  perspective: 1000px;
+}
+
+.bb-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+/* Saat hover: kartu terangkat & respons cepat terhadap kursor */
+.bb-3d-wrap:hover .bb-3d {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(18px);
+  transition: transform 0.12s ease-out;
+}
+
+/* Kartu di dalamnya ikut menjaga ruang 3D */
+.bb-preserve {
+  transform-style: preserve-3d;
+}
+
+/* Lapisan yang "menonjol" keluar dari kartu */
+.bb-z-lg {
+  transform: translateZ(50px);
+}
+.bb-z-md {
+  transform: translateZ(32px);
+}
+.bb-z-sm {
+  transform: translateZ(20px);
+}
+
+/* Kilau cahaya mengikuti kursor */
+.bb-3d-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 255, 255, 0.55),
+    rgba(0, 178, 255, 0.12) 35%,
+    transparent 60%
+  );
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.bb-3d-wrap:hover .bb-3d-glare {
+  opacity: 1;
+}
+
+/* Ikon layanan melayang pelan */
+@keyframes bb-ikon-melayang {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-4deg); }
+}
+.bb-ikon-float {
+  animation: bb-ikon-melayang 3.2s ease-in-out infinite;
+}
+
+/* Animasi masuk: kartu "membalik" dari bawah */
+@keyframes bb-flip-masuk {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-35deg) translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0) translateY(0);
+  }
+}
+.bb-flip-in {
+  animation: bb-flip-masuk 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Hormati pengguna yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+  .bb-3d,
+  .bb-3d-wrap:hover .bb-3d {
+    transform: none;
+    transition: none;
+  }
+  .bb-ikon-float,
+  .bb-flip-in {
+    animation: none;
+  }
+  .bb-3d-glare {
+    display: none;
+  }
+}

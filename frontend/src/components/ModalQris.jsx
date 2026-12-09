@@ -9,6 +9,18 @@ export default function ModalQris({ buka, onTutup, total, bukti, onBukti }) {
   const urlRef = useRef("");
 
   useEffect(() => {
+    if (!buka) return;
+    const onKey = (e) => e.key === "Escape" && onTutup();
+    window.addEventListener("keydown", onKey);
+    const lama = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = lama;
+    };
+  }, [buka, onTutup]);
+
+  useEffect(() => {
     return () => {
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     };
@@ -43,6 +55,9 @@ export default function ModalQris({ buka, onTutup, total, bukti, onBukti }) {
       onClick={onTutup}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pembayaran QRIS"
         className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -60,7 +75,7 @@ export default function ModalQris({ buka, onTutup, total, bukti, onBukti }) {
           Scan kode di bawah, lalu unggah bukti pembayaran.
         </p>
 
-        <div className="mt-4 rounded-2xl border-2 border-dashed border-[#E91E8C]/40 bg-[#FFFDF0] p-3">
+        <div className="mt-4 rounded-2xl border-2 border-dashed border-[#00B2FF]/50 bg-[#F2FAFF] p-3">
           <img
             src={QRIS_SRC}
             alt="QRIS BigBoss Petshop"
@@ -70,7 +85,7 @@ export default function ModalQris({ buka, onTutup, total, bukti, onBukti }) {
 
         <p className="mt-3 text-center text-sm text-slate-600">
           Total bayar{" "}
-          <span className="bb-heading text-lg font-extrabold text-[#E91E8C]">
+          <span className="bb-heading text-lg font-extrabold text-[#0077C8]">
             {total}
           </span>
         </p>
@@ -86,7 +101,7 @@ export default function ModalQris({ buka, onTutup, total, bukti, onBukti }) {
               className="max-h-48 w-full rounded-xl border object-contain"
             />
           ) : (
-            <span className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-6 text-sm font-semibold text-slate-500 hover:border-[#E91E8C] hover:text-[#E91E8C]">
+            <span className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-6 text-sm font-semibold text-slate-500 hover:border-[#00B2FF] hover:text-[#0077C8]">
               <Upload size={18} /> Pilih gambar (maks. 2 MB)
             </span>
           )}
@@ -112,7 +127,7 @@ export default function ModalQris({ buka, onTutup, total, bukti, onBukti }) {
           type="button"
           disabled={!bukti}
           onClick={onTutup}
-          className="mt-5 w-full rounded-full bg-[#E91E8C] py-3 font-bold text-white transition hover:bg-[#c9157a] disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-5 w-full rounded-full bg-[#050505] py-3 font-bold text-white transition hover:bg-[#00B2FF] hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
         >
           Simpan Bukti
         </button>

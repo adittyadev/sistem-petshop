@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { toast } from "../../../lib/alert";
 
 const API = "http://localhost:5000";
 
@@ -22,6 +23,7 @@ export default function FormBarangMasuk() {
   const [items, setItems] = useState([{ ...barisKosong }]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const hariIni = () => new Date().toLocaleDateString("sv-SE");
 
   useEffect(() => {
     fetch(`${API}/api/produk`)
@@ -55,6 +57,7 @@ export default function FormBarangMasuk() {
       const json = await res.json();
 
       if (!json.success) return setError(json.message);
+      toast(json.message);
       navigate("/karyawan/barang-masuk");
     } catch (err) {
       console.error(err);
@@ -155,15 +158,21 @@ export default function FormBarangMasuk() {
                   <td className="p-2">
                     <input
                       type="date"
-                      className={input}
+                      className={`${input} ${
+                        it.tanggal_expired && it.tanggal_expired < hariIni()
+                          ? "border-red-500"
+                          : ""
+                      }`}
                       value={it.tanggal_expired}
                       onChange={(e) =>
                         ubahBaris(i, "tanggal_expired", e.target.value)
                       }
                     />
-                  </td>
-                  <td className="p-2 whitespace-nowrap">
-                    {rupiah(subtotal(it))}
+                    {it.tanggal_expired && it.tanggal_expired < hariIni() && (
+                      <p className="mt-1 text-xs text-red-600">
+                        Sudah expired, tidak masuk stok
+                      </p>
+                    )}
                   </td>
                   <td className="p-2">
                     {items.length > 1 && (

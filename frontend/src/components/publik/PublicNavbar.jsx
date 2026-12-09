@@ -9,6 +9,7 @@ const MENU = [
   { label: "Beranda", to: "/", end: true },
   { label: "Layanan", to: "/layanan" },
   { label: "Produk", to: "/produk" },
+  { label: "Diagnosa", to: "/diagnosa" },
 ];
 
 const kelasLink = (aktif) =>

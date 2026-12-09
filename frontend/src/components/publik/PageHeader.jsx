@@ -11,10 +11,12 @@ export default function PageHeader({ label, judul, teks }) {
         <span className="inline-block rounded-full bg-[#00B2FF]/20 px-4 py-1.5 text-sm font-bold text-slate-900">
           {label}
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold text-slate-900 md:text-5xl">
-          {judul}
-        </h1>
-        <p className="mt-3 text-slate-600">{teks}</p>
+        {judul && (
+          <h1 className="mt-4 text-3xl font-extrabold text-slate-900 md:text-5xl">
+            {judul}
+          </h1>
+        )}
+        {teks && <p className="mt-3 text-slate-600">{teks}</p>}
       </div>
     </section>
   );
