@@ -1,0 +1,72 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&display=swap");
+
+.pp-disp {
+  font-family: "Archivo Black", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+.pp-mono {
+  font-family: "DM Mono", monospace;
+}
+
+/* judul muncul per baris */
+.pp-mask {
+  display: block;
+  overflow: hidden;
+}
+.pp-line {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 1s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.pp-in .pp-line {
+  transform: none;
+}
+.pp-in .pp-line:nth-child(2) {
+  transition-delay: 0.08s;
+}
+.pp-cap {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: all 1s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.pp-in .pp-cap {
+  opacity: 1;
+  transform: none;
+}
+
+/* kartu */
+.pp-card {
+  opacity: 0;
+  transform: translateY(28px);
+  animation: pp-up 0.8s cubic-bezier(0.22, 0.8, 0.24, 1) forwards;
+}
+@keyframes pp-up {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pp-poke {
+  30% {
+    transform: scale(1.06, 0.93);
+  }
+  60% {
+    transform: scale(0.97, 1.04);
+  }
+}
+.pp-poke {
+  animation: pp-poke 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-line,
+  .pp-cap,
+  .pp-card {
+    transition: none;
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

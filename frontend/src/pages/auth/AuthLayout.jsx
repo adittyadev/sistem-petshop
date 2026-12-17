@@ -4,7 +4,7 @@ import { PawPrint, Lock, Eye, EyeOff } from "lucide-react";
 import "../home/home.css";
 
 const kelasInput =
-  "w-full rounded-xl border-2 border-slate-200 bg-white py-3 pl-11 pr-4 outline-none transition focus:border-[#00B2FF] focus:ring-4 focus:ring-[#00B2FF]/20";
+  "w-full rounded-xl border-2 border-slate-200 bg-white py-3 pl-11 pr-4 font-semibold text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#00B2FF] focus:ring-4 focus:ring-[#00B2FF]/20";
 
 export function Field({ ikon: Ikon, ...props }) {
   return (

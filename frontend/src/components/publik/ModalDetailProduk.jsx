@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ShoppingCart,
@@ -12,6 +12,7 @@ import {
 import { API, rupiah } from "../../lib/publik";
 import { getToken, getUser } from "../../lib/auth";
 import { useKeranjang } from "../../context/keranjangContext";
+import { terbangKeKeranjang } from "../../lib/animasiKeranjang";
 
 const tanggalUlasan = (t) =>
   t
@@ -26,6 +27,7 @@ export default function ModalDetailProduk({ produk, onTutup }) {
   const navigate = useNavigate();
   const { tambah, jumlahDi } = useKeranjang();
   const [imgError, setImgError] = useState(false);
+  const fotoRef = useRef(null);
   const [ulasan, setUlasan] = useState([]);
   const [loadingUlasan, setLoadingUlasan] = useState(true);
   const [ratingBaru, setRatingBaru] = useState(5);
@@ -84,6 +86,7 @@ export default function ModalDetailProduk({ produk, onTutup }) {
 
   const handleTambahKeranjang = () => {
     if (tambah(produk)) {
+      terbangKeKeranjang(produk.kode_produk, fotoRef.current);
       onTutup();
     }
   };
@@ -166,13 +169,17 @@ export default function ModalDetailProduk({ produk, onTutup }) {
           <div className="relative aspect-[4/3] shrink-0 bg-gradient-to-br from-sky-100 to-blue-100 sm:aspect-[16/10] md:aspect-auto md:w-[42%]">
             {produk.foto && !imgError ? (
               <img
+                ref={fotoRef}
                 src={`${API}/uploads/produk/${produk.foto}`}
                 alt={produk.nama_produk}
                 onError={() => setImgError(true)}
                 className="h-full w-full object-cover md:absolute md:inset-0"
               />
             ) : (
-              <div className="grid h-full w-full place-items-center text-7xl md:absolute md:inset-0">
+              <div
+                ref={fotoRef}
+                className="grid h-full w-full place-items-center text-7xl md:absolute md:inset-0"
+              >
                 🐾
               </div>
             )}

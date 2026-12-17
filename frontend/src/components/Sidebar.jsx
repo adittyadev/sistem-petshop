@@ -134,18 +134,18 @@ function Sidebar({ terbuka = false, tutup = () => {} }) {
         <div
           onClick={tutup}
           aria-hidden="true"
-          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
         />
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col bg-slate-950 text-white transition-transform duration-300 lg:z-40 lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col bg-[#0B0B0F] text-white transition-transform duration-300 lg:z-40 lg:translate-x-0 ${
           terbuka ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-20 shrink-0 items-center justify-between border-b border-slate-800 px-6">
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-6">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-blue-600 p-2">
+            <div className="rounded-xl bg-[#FFE600] p-2 text-slate-900">
               <PawPrint size={25} />
             </div>
 
@@ -159,7 +159,7 @@ function Sidebar({ terbuka = false, tutup = () => {} }) {
             type="button"
             onClick={tutup}
             aria-label="Tutup menu"
-            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white lg:hidden"
           >
             <X size={18} />
           </button>
@@ -185,8 +185,8 @@ function Sidebar({ terbuka = false, tutup = () => {} }) {
                       className={({ isActive }) =>
                         `flex items-center justify-between rounded-xl px-4 py-2.5 transition ${
                           isActive
-                            ? "bg-blue-600 text-white"
-                            : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                            ? "bg-[#FFE600] text-slate-900"
+                            : "text-slate-400 hover:bg-white/10 hover:text-white"
                         }`
                       }
                     >
@@ -206,11 +206,11 @@ function Sidebar({ terbuka = false, tutup = () => {} }) {
           ))}
         </nav>
 
-        <div className="shrink-0 border-t border-slate-800 p-4">
+        <div className="shrink-0 border-t border-white/10 p-4">
           <button
             type="button"
             onClick={keluar}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-400 hover:bg-slate-800"
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-400 hover:bg-white/10"
           >
             <LogOut size={19} />
             Keluar

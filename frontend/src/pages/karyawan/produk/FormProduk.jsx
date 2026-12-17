@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 
 const API = "http://localhost:5000";
+
+const inputClass =
+  "mt-1 w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600";
 
 export default function FormProduk() {
   const { kode } = useParams();
@@ -20,6 +23,18 @@ export default function FormProduk() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Preview foto yang baru dipilih
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
   useEffect(() => {
     if (!editMode) return;
 
@@ -36,7 +51,8 @@ export default function FormProduk() {
           stok: p.stok ?? "",
         });
         setFotoLama(p.foto);
-      });
+      })
+      .catch(() => setError("Gagal mengambil data produk."));
   }, [kode, editMode]);
 
   const handleChange = (e) =>
@@ -68,95 +84,138 @@ export default function FormProduk() {
     }
   };
 
-  const input =
-    "w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-400";
+  const gambar =
+    preview || (fotoLama ? `${API}/uploads/produk/${fotoLama}` : null);
 
   return (
-    <div className="p-6 max-w-xl">
+    <div className="p-6 w-full">
       <h1 className="text-2xl font-bold mb-4">
         {editMode ? "Edit Produk" : "Tambah Produk"}
       </h1>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-xl shadow p-6 space-y-4"
+        className="w-full bg-white rounded-xl shadow p-6"
       >
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && (
+          <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+            {error}
+          </p>
+        )}
 
-        <input
-          name="kode_produk"
-          placeholder="Kode produk (contoh: PRD001)"
-          maxLength={20}
-          className={`${input} ${editMode ? "bg-gray-100" : ""}`}
-          value={form.kode_produk}
-          onChange={handleChange}
-          readOnly={editMode}
-          required
-        />
-        <input
-          name="nama_produk"
-          placeholder="Nama produk"
-          maxLength={100}
-          className={input}
-          value={form.nama_produk}
-          onChange={handleChange}
-          required
-        />
-        <input
-          name="kategori"
-          placeholder="Kategori"
-          maxLength={50}
-          className={input}
-          value={form.kategori}
-          onChange={handleChange}
-        />
-        <div className="flex gap-3">
-          <input
-            type="number"
-            name="harga"
-            placeholder="Harga"
-            min="0"
-            className={input}
-            value={form.harga}
-            onChange={handleChange}
-          />
-          <input
-            type="number"
-            name="stok"
-            placeholder="Stok"
-            min="0"
-            className={input}
-            value={form.stok}
-            onChange={handleChange}
-          />
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Data produk */}
+          <div className="lg:col-span-2 grid gap-4 sm:grid-cols-2 content-start">
+            <label className="font-medium">
+              Kode produk
+              <input
+                name="kode_produk"
+                placeholder="Contoh: PRD001"
+                maxLength={20}
+                className={`${inputClass} ${editMode ? "bg-gray-100" : ""}`}
+                value={form.kode_produk}
+                onChange={handleChange}
+                readOnly={editMode}
+                required
+              />
+            </label>
+
+            <label className="font-medium">
+              Kategori
+              <input
+                name="kategori"
+                placeholder="Kategori"
+                maxLength={50}
+                className={inputClass}
+                value={form.kategori}
+                onChange={handleChange}
+              />
+            </label>
+
+            <label className="font-medium sm:col-span-2">
+              Nama produk
+              <input
+                name="nama_produk"
+                placeholder="Nama produk"
+                maxLength={100}
+                className={inputClass}
+                value={form.nama_produk}
+                onChange={handleChange}
+                required
+              />
+            </label>
+
+            <label className="font-medium">
+              Harga (Rp)
+              <input
+                type="number"
+                name="harga"
+                placeholder="0"
+                min="0"
+                className={inputClass}
+                value={form.harga}
+                onChange={handleChange}
+              />
+            </label>
+
+            <label className="font-medium">
+              Stok
+              <input
+                type="number"
+                name="stok"
+                placeholder="0"
+                min="0"
+                className={inputClass}
+                value={form.stok}
+                onChange={handleChange}
+              />
+            </label>
+          </div>
+
+          {/* Foto produk */}
+          <div>
+            <p className="font-medium">Foto produk</p>
+            <label className="mt-1 flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-blue-400 bg-blue-50 p-4 hover:bg-blue-100 focus-within:ring-2 focus-within:ring-blue-600">
+              {gambar ? (
+                <img
+                  src={gambar}
+                  alt="Foto produk"
+                  className="h-56 w-full rounded-lg bg-white object-contain"
+                />
+              ) : (
+                <div className="flex h-56 items-center text-slate-500">
+                  Belum ada foto
+                </div>
+              )}
+
+              <span className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white">
+                {gambar ? "Ganti foto" : "Pilih foto"}
+              </span>
+              <span className="text-center text-sm text-slate-600 break-all">
+                {file ? file.name : "Klik di sini untuk memilih gambar"}
+              </span>
+
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => setFile(e.target.files[0] || null)}
+              />
+            </label>
+          </div>
         </div>
 
-        <div>
-          {fotoLama && !file && (
-            <img
-              src={`${API}/uploads/produk/${fotoLama}`}
-              alt="Foto produk"
-              className="w-24 h-24 object-cover rounded mb-2"
-            />
-          )}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setFile(e.target.files[0])}
-          />
-        </div>
-
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4">
           <Link
             to="/karyawan/produk"
-            className="px-4 py-2 rounded-lg bg-gray-200"
+            className="px-6 py-3 rounded-lg bg-gray-200 hover:bg-gray-300"
           >
             Batal
           </Link>
           <button
             type="submit"
             disabled={loading}
-            className="px-4 py-2 rounded-lg bg-yellow-400 font-semibold disabled:opacity-50"
+            className="px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-50"
           >
             {loading ? "Menyimpan..." : "Simpan"}
           </button>

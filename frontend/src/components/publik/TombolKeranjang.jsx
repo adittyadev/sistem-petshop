@@ -25,7 +25,7 @@ export default function TombolKeranjang({ produk }) {
           ? "cursor-not-allowed bg-slate-200 text-slate-500"
           : baru
             ? "bg-green-500 text-white"
-            : "bg-[#050505] text-white hover:bg-[#00B2FF] hover:text-black"
+            : "bg-[#050505] text-white hover:bg-[#FFE600] hover:text-black"
       }`}
     >
       <ShoppingCart size={16} />

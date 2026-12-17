@@ -2,7 +2,8 @@
 export const API = "http://localhost:5000";
 
 export const INFO = {
-  alamat: "Padang, Sumatera Barat",
+  alamat:
+    "Jl. Sisingamangaraja No.53, Simpang Haru, Kec. Padang Tim., Kota Padang, Sumatera Barat",
   jam: "Setiap hari, 09.00 – 21.00 WIB",
   telepon: "0812-3456-7890",
   whatsapp: "6281234567890",

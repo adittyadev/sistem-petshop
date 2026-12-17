@@ -75,7 +75,7 @@ export default function KeranjangDrawer() {
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
             <ShoppingCart size={20} /> Keranjang
             {totalItem > 0 && (
-              <span className="rounded-full bg-[#00B2FF] px-2 py-0.5 text-xs font-extrabold text-black">
+              <span className="rounded-full bg-[#FFE600] px-2 py-0.5 text-xs font-extrabold text-black">
                 {totalItem}
               </span>
             )}
@@ -101,7 +101,7 @@ export default function KeranjangDrawer() {
               </p>
               <button
                 onClick={belanja}
-                className="mt-5 rounded-full bg-[#050505] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
+                className="mt-5 rounded-full bg-[#050505] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#FFE600] hover:text-black"
               >
                 Belanja Sekarang
               </button>
@@ -192,7 +192,7 @@ export default function KeranjangDrawer() {
 
               <button
                 onClick={checkout}
-                className="bb-shine mt-4 w-full rounded-xl bg-[#00B2FF] py-3.5 font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#00B2FF]/40"
+                className="bb-shine mt-4 w-full rounded-xl bg-[#FFE600] py-3.5 font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#FFE600]/40"
               >
                 Checkout
               </button>

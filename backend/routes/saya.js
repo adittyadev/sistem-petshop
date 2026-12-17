@@ -5,6 +5,8 @@ import db from "../config/database.js";
 import uploadBukti from "../config/uploadBukti.js";
 import { buatKode as buatKodeGrooming } from "./grooming.js";
 import { buatKode as buatKodeTransaksi, kurangiBatch } from "./transaksi.js";
+import path from "path";
+import uploadFoto, { FOLDER_FOTO } from "../config/uploadFoto.js";
 
 const router = express.Router();
 
@@ -100,6 +102,43 @@ router.put("/profil", async (req, res) => {
       .json({ success: false, message: "Gagal memperbarui profil" });
   } finally {
     conn.release();
+  }
+});
+
+router.put("/foto", uploadFoto, async (req, res) => {
+  if (!req.file)
+    return res
+      .status(400)
+      .json({ success: false, message: "Pilih foto terlebih dahulu" });
+
+  try {
+    const [lama] = await db.query(
+      "SELECT foto FROM pelanggan WHERE idpelanggan = ?",
+      [req.pelangganId],
+    );
+
+    await db.query("UPDATE pelanggan SET foto = ? WHERE idpelanggan = ?", [
+      req.file.filename,
+      req.pelangganId,
+    ]);
+
+    // Hapus file foto lama supaya folder tidak menumpuk
+    const fotoLama = lama[0]?.foto;
+    if (fotoLama)
+      fs.unlink(path.join(FOLDER_FOTO, path.basename(fotoLama)), () => {});
+
+    res.json({
+      success: true,
+      message: "Foto profil berhasil diperbarui",
+      foto: req.file.filename,
+    });
+  } catch (error) {
+    // Query gagal: buang file yang sudah terlanjur diunggah
+    fs.unlink(req.file.path, () => {});
+    console.error(error);
+    res
+      .status(500)
+      .json({ success: false, message: "Gagal memperbarui foto profil" });
   }
 });
 

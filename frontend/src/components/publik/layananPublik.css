@@ -1,0 +1,350 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&display=swap");
+
+.ly {
+  --ly-aksen: #FFE600;
+  position: relative;
+  min-height: 100svh;
+  padding: 9rem 1.25rem 6rem;
+  color: #fff;
+  background:
+    radial-gradient(
+      ellipse 55% 35% at 85% 0%,
+      rgba(0, 178, 255, 0.16),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 30% at 10% 100%,
+      rgba(255, 170, 90, 0.14),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #050505 0%, #0b0c0f 100%);
+}
+.ly-isi-halaman {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+/* ============ Judul halaman ============ */
+.ly-kepala-halaman {
+  margin-bottom: 3rem;
+  animation: ly-naik 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ly-kepala-halaman h1 {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: clamp(2.6rem, 8vw, 5.5rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+.ly-kepala-halaman p {
+  max-width: 28rem;
+  margin-top: 1rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ============ Pencarian ============ */
+.ly-cari {
+  position: relative;
+  max-width: 28rem;
+  margin-bottom: 0.75rem;
+  animation: ly-naik 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+.ly-cari input {
+  width: 100%;
+  padding: 0.9rem 2.8rem;
+  font: inherit;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  outline: none;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    background 0.3s;
+}
+.ly-cari input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+.ly-cari input::-webkit-search-cancel-button {
+  display: none;
+}
+.ly-cari input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--ly-aksen);
+  box-shadow: 0 0 0 3px rgba(0, 178, 255, 0.2);
+}
+.ly-cari-ikon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.ly-cari-hapus {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  transform: translateY(-50%);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.ly-cari-hapus:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ly-cari-hapus:focus-visible {
+  outline: 2px solid var(--ly-aksen);
+}
+.ly-cari-info {
+  min-height: 1.4rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ============ Daftar baris ============ */
+.ly-daftar {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ly-baris {
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  /* satu rangkaian animasi masuk, bergantian dari atas ke bawah */
+  animation: ly-naik 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.25s + var(--i) * 80ms);
+}
+@keyframes ly-naik {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* sapuan cahaya biru dari kiri saat baris terbuka */
+.ly-baris::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(0, 178, 255, 0.16), transparent 70%);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: left;
+  transition:
+    opacity 0.5s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ly-baris.on::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+/* garis aksen yang memanjang di bawah baris */
+.ly-baris::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--ly-aksen);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ly-baris.on::after {
+  transform: scaleX(1);
+}
+
+.ly-kepala {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.4rem 0.25rem;
+  text-align: left;
+  color: inherit;
+}
+.ly-kepala:focus-visible {
+  outline: 2px solid var(--ly-aksen);
+  outline-offset: 2px;
+}
+.ly-nama {
+  flex: 1;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: clamp(1.9rem, 5.4vw, 3.8rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  transition:
+    color 0.4s,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ly-baris.on .ly-nama {
+  color: #fff;
+  transform: translateX(0.9rem);
+}
+.ly-harga {
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  transition: color 0.4s;
+}
+.ly-baris.on .ly-harga {
+  color: var(--ly-aksen);
+}
+.ly-plus {
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.5);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.4s;
+}
+.ly-baris.on .ly-plus {
+  color: var(--ly-aksen);
+  transform: rotate(135deg);
+}
+
+/* ============ Isi yang membuka ============ */
+.ly-isi {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ly-baris.on .ly-isi {
+  grid-template-rows: 1fr;
+}
+.ly-isi-dalam {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0.25rem 0 1.15rem;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ly-baris.on .ly-isi-dalam {
+  padding-bottom: 1.6rem;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.15s;
+}
+.ly-isi-dalam p {
+  max-width: 34rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ly-booking {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.7rem;
+  font-weight: 700;
+  color: #050505;
+  background: var(--ly-aksen);
+  border-radius: 0.7rem;
+  box-shadow: 0 0 30px rgba(0, 178, 255, 0.3);
+  transition:
+    transform 0.3s,
+    background 0.3s,
+    box-shadow 0.3s,
+    gap 0.3s;
+}
+.ly-booking:hover {
+  gap: 0.9rem;
+  background: #fff;
+  box-shadow: 0 0 40px rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+}
+
+/* ============ Status ============ */
+.ly-rangka {
+  height: 5.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  animation: ly-denyut 1.4s ease-in-out infinite;
+}
+@keyframes ly-denyut {
+  50% {
+    opacity: 0.4;
+  }
+}
+.ly-status {
+  padding: 3rem 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.65);
+}
+.ly-status .galat {
+  font-weight: 600;
+  color: #ff8a8a;
+}
+.ly-status button {
+  margin-top: 1rem;
+  padding: 0.6rem 1.6rem;
+  font-weight: 700;
+  color: #050505;
+  background: #fff;
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .ly {
+    padding-top: 8rem;
+  }
+  .ly-kepala {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
+  }
+  .ly-nama {
+    flex-basis: calc(100% - 2.5rem);
+  }
+  .ly-harga {
+    order: 3;
+  }
+  .ly-plus {
+    order: 2;
+    margin-left: auto;
+  }
+  .ly-baris.on .ly-nama {
+    transform: translateX(0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ly-kepala-halaman,
+  .ly-baris,
+  .ly-rangka {
+    animation: none;
+  }
+  .ly-baris::before,
+  .ly-baris::after,
+  .ly-isi,
+  .ly-isi-dalam,
+  .ly-nama,
+  .ly-plus {
+    transition-duration: 0.01s;
+  }
+}

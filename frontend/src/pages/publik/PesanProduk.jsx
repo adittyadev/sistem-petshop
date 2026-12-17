@@ -225,23 +225,30 @@ export default function PesanProduk() {
 
   return (
     <PublikLayout>
-      <section className="px-5 pb-24 pt-28 md:pt-32">
-        <div className="mx-auto max-w-5xl">
+      <section
+        className="relative overflow-hidden px-5 pb-24 pt-28 md:pt-32"
+        style={{
+          backgroundColor: "#050505",
+          backgroundImage:
+            "radial-gradient(60% 50% at 15% 0%, rgba(0,178,255,0.28), transparent 70%), radial-gradient(55% 45% at 90% 60%, rgba(0,102,255,0.30), transparent 70%), linear-gradient(180deg, #050505 0%, #07182e 55%, #0a2a5c 100%)",
+        }}
+      >
+        <div className="relative mx-auto max-w-5xl">
           <Link
             to="/produk"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#00B2FF]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-300 hover:text-[#FFE600]"
           >
             <ArrowLeft size={16} /> Kembali ke produk
           </Link>
 
-          <h1 className="mb-8 text-3xl font-extrabold text-slate-900 md:text-4xl">
+          <h1 className="mb-8 text-3xl font-extrabold text-white md:text-4xl">
             Pesan Produk
           </h1>
 
           {loading ? (
-            <div className="h-64 animate-pulse rounded-3xl bg-slate-200/70" />
+            <div className="h-64 animate-pulse rounded-3xl bg-white/10" />
           ) : semua.length === 0 ? (
-            <p className="text-center text-slate-500">
+            <p className="text-center text-slate-400">
               {error || "Produk belum tersedia."}
             </p>
           ) : (
@@ -255,7 +262,7 @@ export default function PesanProduk() {
                     <button
                       type="button"
                       onClick={bukaPilihProduk}
-                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0077C8] px-4 py-1.5 text-sm font-bold text-[#0077C8] transition hover:bg-[#00B2FF] hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0077C8] px-4 py-1.5 text-sm font-bold text-[#0077C8] transition hover:bg-[#FFE600] hover:text-white"
                     >
                       <Plus size={16} /> Tambah produk lain
                     </button>
@@ -294,17 +301,17 @@ export default function PesanProduk() {
                           </div>
 
                           <div className="flex flex-col items-end gap-2">
-                            <div className="inline-flex items-center gap-2 rounded-full border-2 border-slate-200 px-2 py-1">
+                            <div className="inline-flex items-center gap-2 rounded-full border-2 border-slate-200 px-2 py-1 text-slate-900">
                               <button
                                 type="button"
                                 onClick={() => ubahJumlah(p.kode_produk, -1)}
                                 disabled={jumlah <= 1}
                                 aria-label="Kurangi"
-                                className="grid h-7 w-7 place-items-center rounded-full hover:bg-slate-100 disabled:opacity-40"
+                                className="grid h-7 w-7 place-items-center rounded-full text-slate-900 hover:bg-slate-100 disabled:opacity-30"
                               >
                                 <Minus size={14} />
                               </button>
-                              <span className="w-6 text-center text-sm font-bold">
+                              <span className="w-6 text-center text-sm font-bold text-slate-900">
                                 {jumlah}
                               </span>
                               <button
@@ -312,7 +319,7 @@ export default function PesanProduk() {
                                 onClick={() => ubahJumlah(p.kode_produk, 1)}
                                 disabled={jumlah >= p.stok}
                                 aria-label="Tambah"
-                                className="grid h-7 w-7 place-items-center rounded-full hover:bg-slate-100 disabled:opacity-40"
+                                className="grid h-7 w-7 place-items-center rounded-full text-slate-900 hover:bg-slate-100 disabled:opacity-30"
                               >
                                 <Plus size={14} />
                               </button>
@@ -332,7 +339,7 @@ export default function PesanProduk() {
                   )}
                 </div>
 
-                <div className="rounded-3xl bg-white p-7 shadow-md">
+                <div className="rounded-3xl bg-white p-7 text-slate-900 shadow-xl shadow-black/30 ring-1 ring-white/10">
                   <h2 className="mb-4 text-lg font-bold text-slate-900">
                     Metode Pembayaran
                   </h2>
@@ -383,7 +390,7 @@ export default function PesanProduk() {
               </div>
 
               <aside className="md:col-span-2">
-                <div className="sticky top-24 rounded-3xl border-2 border-[#00B2FF] bg-[#F2FAFF] p-7 shadow-md">
+                <div className="sticky top-24 rounded-3xl border-2 border-[#FFE600] bg-[#F2FAFF] p-7 text-slate-900 shadow-[0_0_40px_rgba(0,178,255,0.25)] text-slate-900 shadow-md">
                   <h2 className="mb-4 text-lg font-bold text-slate-900">
                     Ringkasan
                   </h2>
@@ -468,7 +475,7 @@ export default function PesanProduk() {
           onClick={() => setModalProduk(false)}
         >
           <div
-            className="relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-3xl bg-white p-6 shadow-2xl"
+            className="relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-3xl bg-white p-6 text-slate-900 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -491,7 +498,7 @@ export default function PesanProduk() {
                 value={cari}
                 onChange={(e) => setCari(e.target.value)}
                 placeholder="Cari produk..."
-                className="w-full bg-transparent text-sm outline-none"
+                className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
               />
             </div>
 
@@ -526,7 +533,7 @@ export default function PesanProduk() {
                         type="button"
                         disabled={habis}
                         onClick={() => tambahItem(p)}
-                        className="rounded-full bg-[#050505] px-4 py-1.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                        className="rounded-full bg-[#050505] px-4 py-1.5 text-sm font-bold text-white transition hover:bg-[#FFE600] hover:text-black disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                       >
                         {habis ? "Habis" : "Tambah"}
                       </button>

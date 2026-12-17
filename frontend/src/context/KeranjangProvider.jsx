@@ -156,7 +156,7 @@ export default function KeranjangProvider({ children }) {
         showCancelButton: true,
         confirmButtonText: "Login",
         cancelButtonText: "Batal",
-        confirmButtonColor: "#00B2FF",
+        confirmButtonColor: "#FFE600",
         cancelButtonColor: "#64748b",
         customClass: { container: "!z-[100]" },
       }).then((r) => {

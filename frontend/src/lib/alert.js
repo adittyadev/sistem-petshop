@@ -7,8 +7,8 @@ const CSS = `
 .swal-actions { gap: .75rem !important; }
 .swal-btn { border: 0; border-radius: 9999px; padding: .625rem 1.5rem; font-size: .875rem; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
 .swal-btn:focus-visible { outline: 3px solid rgba(0, 178, 255, .4); outline-offset: 2px; }
-.swal-ya { background: #050505; color: #00B2FF; }
-.swal-ya:hover { background: #00B2FF; color: #000; }
+.swal-ya { background: #050505; color: #FFE600; }
+.swal-ya:hover { background: #FFE600; color: #000; }
 .swal-ya-bahaya { background: #dc2626; color: #fff; }
 .swal-ya-bahaya:hover { background: #b91c1c; }
 .swal-batal { background: #f1f5f9; color: #334155; }
@@ -38,7 +38,7 @@ export const konfirmasi = async ({
     title: judul,
     text: teks,
     icon: ikon,
-    iconColor: bahaya ? "#ef4444" : "#00B2FF",
+    iconColor: bahaya ? "#ef4444" : "#FFE600",
     position: "center",
     heightAuto: false,
     showCancelButton: true,
@@ -64,7 +64,7 @@ export const toast = (teks, ikon = "success") =>
     toast: true,
     position: "top-end",
     icon: ikon,
-    iconColor: ikon === "success" ? "#00B2FF" : undefined,
+    iconColor: ikon === "success" ? "#FFE600" : undefined,
     title: teks,
     showConfirmButton: false,
     timer: 2200,

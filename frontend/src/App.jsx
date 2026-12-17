@@ -37,6 +37,7 @@ import KeranjangProvider from "./context/KeranjangProvider";
 import LupaPassword from "./pages/auth/LupaPassword";
 import Diagnosa from "./pages/karyawan/diagnosa/Diagnosa";
 import DiagnosaPublik from "./pages/diagnosa/Diagnosa";
+import DiagnosaFoto from "./pages/diagnosa/DiagnosaFoto";
 
 function App() {
   return (
@@ -46,7 +47,9 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/layanan" element={<LayananPublik />} />
           <Route path="/produk" element={<ProdukPublik />} />
+          <Route path="/produk/:kode" element={<ProdukPublik />} />
           <Route path="/diagnosa" element={<DiagnosaPublik />} />
+          <Route path="/diagnosa-foto" element={<DiagnosaFoto />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/lupa-password" element={<LupaPassword />} />

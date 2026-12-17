@@ -1,0 +1,255 @@
+.hs {
+  padding: 0;
+  background: transparent;
+}
+.hs-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  background: linear-gradient(160deg, #1a1a1f, #0b0b0f);
+  isolation: isolate;
+}
+
+/* Pudarkan bagian bawah hero ke warna latar halaman, supaya tidak ada garis */
+.hs-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  height: 9rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--bb-latar, #0b0b0f));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Lapisan */
+.hs-bg,
+.hs-depan {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.hs-bg.on,
+.hs-depan.on {
+  opacity: 1;
+}
+.hs-bg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.hs-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 55%),
+    rgba(0, 0, 0, 0.2);
+}
+.hs-kata {
+  position: absolute;
+  z-index: 2;
+  top: 20%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(3.5rem, 17vw, 15rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.6),
+    rgba(255, 255, 255, 0.05)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hs-masuk 0.9s ease both;
+  pointer-events: none;
+  user-select: none;
+}
+.hs-depan {
+  z-index: 3;
+  left: 50%;
+  bottom: 0;
+  height: 80%;
+  max-width: 100%;
+  object-fit: contain;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Konten bawah */
+.hs-bawah {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2rem 3rem 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.hs-stats {
+  display: flex;
+  gap: 2.5rem;
+}
+.hs-stats strong {
+  display: block;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.hs-stats span {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.hs-aksi {
+  margin-top: 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.hs-aksi p {
+  max-width: 22rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+/* Tombol pil + panah bulat */
+.hs-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.hs-cta span,
+.hs-cta i {
+  background: #fff;
+  color: #0f172a;
+  transition: transform 0.2s;
+}
+.hs-cta span {
+  border-radius: 999px;
+  padding: 0.85rem 1.6rem;
+  font-weight: 600;
+}
+.hs-cta i {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+}
+.hs-cta:hover i {
+  transform: rotate(45deg);
+}
+
+/* Kartu preview slide */
+.hs-preview {
+  flex-shrink: 0;
+  width: 17rem;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 1.25rem;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.hs-preview img {
+  display: block;
+  width: 100%;
+  height: 8.5rem;
+  object-fit: cover;
+  border-radius: 0.9rem;
+}
+.hs-preview-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.4rem 0.1rem;
+  font-size: 0.8rem;
+}
+.hs-bar {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  max-width: 8rem;
+}
+.hs-bar b {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.hs-bar b.on {
+  background: #fff;
+}
+
+@keyframes hs-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hs-preview {
+    display: none;
+  }
+  .hs-aksi {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 600px) {
+  .hs-bawah {
+    padding: 1.25rem 1.25rem 1.75rem;
+  }
+  .hs-stats {
+    gap: 1.25rem;
+  }
+  .hs-stats span {
+    font-size: 0.72rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-kata {
+    animation: none;
+  }
+  .hs-bg,
+  .hs-depan {
+    transition: none;
+  }
+}

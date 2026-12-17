@@ -63,7 +63,7 @@ export default function ProdukCard({ produk: p, delay = 0, onPesan }) {
               )}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 block rounded-xl bg-[#050505] py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
+              className="mt-4 block rounded-xl bg-[#050505] py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#FFE600] hover:text-black"
             >
               Tanya via WhatsApp
             </a>
@@ -71,7 +71,7 @@ export default function ProdukCard({ produk: p, delay = 0, onPesan }) {
             <button
               type="button"
               onClick={() => onPesan?.(p)}
-              className="bb-shine mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#050505] py-2.5 text-sm font-bold text-white transition hover:bg-[#00B2FF] hover:text-black"
+              className="bb-shine mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#050505] py-2.5 text-sm font-bold text-white transition hover:bg-[#FFE600] hover:text-black"
             >
               <ShoppingBag size={16} />
               Pesan Sekarang

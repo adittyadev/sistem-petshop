@@ -22,6 +22,7 @@ import dashboardRoutes from "./routes/dashboard.js";
 import testimoniRoutes from "./routes/testimoni.js";
 import ulasanRoutes from "./routes/ulasan.js";
 import diagnosaRoutes from "./routes/diagnosa.js";
+import diagnosaAiRoutes from "./routes/diagnosaAi.js";
 
 dotenv.config();
 
@@ -80,6 +81,7 @@ app.use("/api/saya", hanyaPelanggan, sayaRoutes);
 
 app.use("/api/dashboard", hanyaKaryawan, dashboardRoutes);
 app.use("/api/diagnosa", diagnosaRoutes);
+app.use("/api/diagnosa-ai", diagnosaAiRoutes);
 
 const PORT = process.env.PORT || 5000;
 

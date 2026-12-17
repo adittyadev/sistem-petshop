@@ -1,27 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Scissors,
-  Sparkles,
-  Droplets,
-  Heart,
-  Smile,
-  Star,
-  Search,
-  ArrowRight,
-} from "lucide-react";
-import PublikLayout from "../../components/publik/PublikLayout";
-import PageHeader from "../../components/publik/PageHeader";
 import { Link } from "react-router-dom";
+import { ArrowRight, Plus, Search, X } from "lucide-react";
+import PublikLayout from "../../components/publik/PublikLayout";
 import { API, rupiah, waLink } from "../../lib/publik";
+import "../../components/publik/layananPublik.css";
 
-const IKON = [Scissors, Sparkles, Droplets, Heart, Smile, Star];
+// Dipakai bila layanan belum punya kolom deskripsi di database
+const TEKS_UMUM =
+  "Booking online dari rumah, datang sesuai jadwal, dan anabulmu langsung ditangani tanpa antre.";
 
 export default function LayananPublik() {
   const [layanan, setLayanan] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [cari, setCari] = useState("");
   const [percobaan, setPercobaan] = useState(0);
+  const [terbuka, setTerbuka] = useState(null);
+  const [kata, setKata] = useState("");
 
   useEffect(() => {
     document.title = "Layanan | BigBoss Petshop";
@@ -36,6 +30,7 @@ export default function LayananPublik() {
         if (batal) return;
         if (!json.success) throw new Error(json.message);
         setLayanan(json.data);
+        setTerbuka(json.data[0]?.id_layanan ?? null); // baris pertama langsung terbuka
         setError("");
       })
       .catch(() => {
@@ -50,108 +45,156 @@ export default function LayananPublik() {
     };
   }, [percobaan]);
 
-  const tampil = useMemo(() => {
-    const kata = cari.trim().toLowerCase();
-    return layanan.filter((l) =>
-      (l.nama_layanan || "").toLowerCase().includes(kata),
-    );
-  }, [layanan, cari]);
-
   const muatUlang = () => {
     setLoading(true);
     setPercobaan((n) => n + 1);
   };
 
+  const tampil = useMemo(() => {
+    const q = kata.trim().toLowerCase();
+    if (!q) return layanan;
+    return layanan.filter((l) =>
+      `${l.nama_layanan} ${l.deskripsi ?? ""}`.toLowerCase().includes(q),
+    );
+  }, [layanan, kata]);
+
+  // Jika baris yang terbuka tersaring keluar, buka hasil pertama
+  const idBuka = tampil.some((l) => l.id_layanan === terbuka)
+    ? terbuka
+    : (tampil[0]?.id_layanan ?? null);
+
   return (
     <PublikLayout>
-      <PageHeader
-        label="Layanan Kami"
-        judul="Grooming Lengkap & Penuh Kasih"
-        teks="Pilih perawatan yang sesuai untuk kucing atau anjing kesayanganmu."
-      />
-
-      <section className="px-5 pb-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-10 flex max-w-md items-center gap-2 rounded-full bg-white px-5 py-3 shadow focus-within:ring-4 focus-within:ring-[#00B2FF]/30">
-            <Search size={18} className="text-slate-400" />
-            <input
-              type="search"
-              value={cari}
-              onChange={(e) => setCari(e.target.value)}
-              aria-label="Cari layanan"
-              placeholder="Cari layanan..."
-              className="w-full bg-transparent outline-none"
-            />
-          </div>
+      <section className="ly">
+        <div className="ly-isi-halaman">
+          <header className="ly-kepala-halaman">
+            <h1>
+              Grooming lengkap
+              <br />& penuh kasih
+            </h1>
+            <p>
+              Pilih perawatan yang sesuai untuk kucing atau anjing kesayanganmu.
+            </p>
+          </header>
 
           {error ? (
-            <div className="text-center">
-              <p className="font-semibold text-red-600">{error}</p>
-              <button
-                onClick={muatUlang}
-                className="mt-4 rounded-full bg-[#050505] px-6 py-2.5 font-bold text-white"
-              >
+            <div className="ly-status">
+              <p className="galat">{error}</p>
+              <button type="button" onClick={muatUlang}>
                 Coba lagi
               </button>
             </div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {loading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-56 animate-pulse rounded-3xl bg-slate-200/70"
-                  />
-                ))
-              ) : tampil.length === 0 ? (
-                <p className="col-span-full text-center text-slate-500">
-                  {layanan.length === 0
-                    ? "Daftar layanan akan segera tersedia."
-                    : "Layanan tidak ditemukan."}
-                </p>
-              ) : (
-                tampil.map((l, i) => {
-                  const Ikon = IKON[i % IKON.length];
-
-                  return (
-                    <div
-                      key={l.id_layanan}
-                      className="bb-pop group flex flex-col rounded-3xl border-2 border-transparent bg-white p-7 shadow-md transition duration-300 hover:-translate-y-2 hover:border-[#00B2FF] hover:shadow-2xl"
-                      style={{ animationDelay: `${(i % 9) * 70}ms` }}
-                    >
-                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#00B2FF] text-slate-900 transition duration-300 group-hover:rotate-12 group-hover:scale-110">
-                        <Ikon size={26} />
-                      </span>
-                      <h2 className="mt-5 text-xl font-bold text-slate-900">
-                        {l.nama_layanan}
-                      </h2>
-                      <p className="bb-heading mt-2 text-2xl font-extrabold text-[#0077C8]">
-                        {l.harga != null ? rupiah(l.harga) : "Hubungi kami"}
-                      </p>
-                      {l.harga != null ? (
-                        <Link
-                          to={`/booking/${l.id_layanan}`}
-                          className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#0077C8]"
-                        >
-                          Booking sekarang <ArrowRight size={18} />
-                        </Link>
-                      ) : (
-                        <a
-                          href={waLink(
-                            `Halo BigBoss Petshop, saya ingin tanya harga layanan ${l.nama_layanan}.`,
-                          )}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-auto inline-flex items-center gap-2 pt-5 font-bold text-slate-900 transition-all group-hover:gap-3 group-hover:text-[#0077C8]"
-                        >
-                          Tanya via WhatsApp <ArrowRight size={18} />
-                        </a>
-                      )}
-                    </div>
-                  );
-                })
-              )}
+          ) : loading ? (
+            <ul className="ly-daftar" aria-busy="true">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <li key={i} className="ly-rangka" />
+              ))}
+            </ul>
+          ) : layanan.length === 0 ? (
+            <div className="ly-status">
+              <p>Daftar layanan akan segera tersedia.</p>
             </div>
+          ) : (
+            <>
+              <div className="ly-cari">
+                <Search className="ly-cari-ikon" size={20} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={kata}
+                  onChange={(e) => setKata(e.target.value)}
+                  placeholder="Cari layanan, mis. mandi, potong kuku…"
+                  aria-label="Cari layanan"
+                  autoComplete="off"
+                />
+                {kata && (
+                  <button
+                    type="button"
+                    className="ly-cari-hapus"
+                    onClick={() => setKata("")}
+                    aria-label="Hapus pencarian"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <p className="ly-cari-info" role="status" aria-live="polite">
+                {kata.trim() && `${tampil.length} layanan ditemukan`}
+              </p>
+
+              {tampil.length === 0 ? (
+                <div className="ly-status">
+                  <p>Tidak ada layanan untuk “{kata.trim()}”.</p>
+                  <button type="button" onClick={() => setKata("")}>
+                    Hapus pencarian
+                  </button>
+                </div>
+              ) : (
+                <ul className="ly-daftar">
+                  {tampil.map((l, i) => {
+                    const buka = idBuka === l.id_layanan;
+                    const idIsi = `ly-isi-${l.id_layanan}`;
+
+                    return (
+                      <li
+                        key={l.id_layanan}
+                        className={`ly-baris ${buka ? "on" : ""}`}
+                        style={{ "--i": i }}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === "mouse")
+                            setTerbuka(l.id_layanan);
+                        }}
+                      >
+                        <button
+                          type="button"
+                          className="ly-kepala"
+                          aria-expanded={buka}
+                          aria-controls={idIsi}
+                          onClick={() => setTerbuka(l.id_layanan)}
+                          onFocus={() => setTerbuka(l.id_layanan)}
+                        >
+                          <span className="ly-nama">{l.nama_layanan}</span>
+                          <span className="ly-harga">
+                            {l.harga != null ? rupiah(l.harga) : "Hubungi kami"}
+                          </span>
+                          <Plus
+                            className="ly-plus"
+                            size={22}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        <div id={idIsi} className="ly-isi">
+                          <div className="ly-isi-dalam">
+                            <p>{l.deskripsi || TEKS_UMUM}</p>
+                            {l.harga != null ? (
+                              <Link
+                                to={`/booking/${l.id_layanan}`}
+                                className="ly-booking"
+                                tabIndex={buka ? 0 : -1}
+                              >
+                                Booking sekarang <ArrowRight size={18} />
+                              </Link>
+                            ) : (
+                              <a
+                                href={waLink(
+                                  `Halo BigBoss Petshop, saya ingin tanya harga layanan ${l.nama_layanan}.`,
+                                )}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="ly-booking"
+                                tabIndex={buka ? 0 : -1}
+                              >
+                                Tanya harga <ArrowRight size={18} />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </>
           )}
         </div>
       </section>

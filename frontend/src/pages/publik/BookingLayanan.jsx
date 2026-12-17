@@ -31,7 +31,7 @@ const METODE = [
 ];
 
 const input =
-  "w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 outline-none focus:border-[#00B2FF]";
+  "w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 outline-none focus:border-[#FFE600]";
 
 export default function BookingLayanan() {
   const { id } = useParams();
@@ -151,7 +151,7 @@ export default function BookingLayanan() {
         <div className="mx-auto max-w-5xl">
           <Link
             to="/layanan"
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#00B2FF]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#FFE600]"
           >
             <ArrowLeft size={16} /> Kembali ke layanan
           </Link>
@@ -237,12 +237,12 @@ export default function BookingLayanan() {
               </div>
 
               <aside className="md:col-span-2">
-                <div className="sticky top-24 rounded-3xl border-2 border-[#00B2FF] bg-[#F2FAFF] p-7 shadow-md">
+                <div className="sticky top-24 rounded-3xl border-2 border-[#FFE600] bg-[#F2FAFF] p-7 shadow-md">
                   <h2 className="mb-4 text-lg font-bold text-slate-900">
                     Ringkasan
                   </h2>
                   <div className="flex items-center gap-3">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#00B2FF]">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#FFE600]">
                       <Scissors size={22} />
                     </span>
                     <p className="font-bold text-slate-900">
@@ -309,7 +309,7 @@ export default function BookingLayanan() {
               Scan kode di bawah, lalu unggah bukti pembayaran.
             </p>
 
-            <div className="mt-4 rounded-2xl border-2 border-dashed border-[#00B2FF]/50 bg-[#F2FAFF] p-3">
+            <div className="mt-4 rounded-2xl border-2 border-dashed border-[#FFE600]/50 bg-[#F2FAFF] p-3">
               <img
                 src={QRIS_SRC}
                 alt="QRIS BigBoss Petshop"
@@ -335,7 +335,7 @@ export default function BookingLayanan() {
                   className="max-h-48 w-full rounded-xl border object-contain"
                 />
               ) : (
-                <span className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-6 text-sm font-semibold text-slate-500 hover:border-[#00B2FF] hover:text-[#00B2FF]">
+                <span className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 py-6 text-sm font-semibold text-slate-500 hover:border-[#FFE600] hover:text-[#FFE600]">
                   <Upload size={18} /> Pilih gambar (maks. 2 MB)
                 </span>
               )}
@@ -361,7 +361,7 @@ export default function BookingLayanan() {
               type="button"
               disabled={!bukti}
               onClick={() => setModalQris(false)}
-              className="mt-5 w-full rounded-full bg-[#050505] py-3 font-bold text-white transition hover:bg-[#00B2FF] hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 w-full rounded-full bg-[#050505] py-3 font-bold text-white transition hover:bg-[#FFE600] hover:text-black disabled:cursor-not-allowed disabled:opacity-50"
             >
               Simpan Bukti
             </button>

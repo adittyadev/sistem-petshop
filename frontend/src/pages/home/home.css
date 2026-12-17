@@ -1,7 +1,11 @@
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap");
 
+/* Satu warna latar untuk seluruh halaman. Semua section transparan. */
 .bb-home {
+  --bb-latar: #0b0b0f;
   font-family: "Nunito", system-ui, sans-serif;
+  background: var(--bb-latar);
+  color: #e2e8f0;
 }
 .bb-home h1,
 .bb-home h2,
@@ -164,8 +168,8 @@
 .bb-underline {
   background-image: linear-gradient(
     transparent 62%,
-    #00b2ff 62%,
-    #00b2ff 92%,
+    #ffe600 62%,
+    #ffe600 92%,
     transparent 92%
   );
 }
@@ -279,7 +283,7 @@
 }
 
 .bb-home ::selection {
-  background: #00b2ff;
+  background: #ffe600;
   color: #000;
 }
 
@@ -328,7 +332,7 @@
   background: radial-gradient(
     circle at var(--gx, 50%) var(--gy, 50%),
     rgba(255, 255, 255, 0.55),
-    rgba(0, 178, 255, 0.12) 35%,
+    rgba(255, 230, 0, 0.12) 35%,
     transparent 60%
   );
   mix-blend-mode: overlay;
@@ -341,8 +345,13 @@
 
 /* Ikon layanan melayang pelan */
 @keyframes bb-ikon-melayang {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(-4deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
 }
 .bb-ikon-float {
   animation: bb-ikon-melayang 3.2s ease-in-out infinite;
@@ -377,4 +386,29 @@
   .bb-3d-glare {
     display: none;
   }
+}
+
+/* ===== Scroll halus (Lenis) ===== */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Progress bar di paling atas */
+.bb-progres {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, #ffe600, #fff27a);
+  box-shadow: 0 0 12px rgba(255, 230, 0, 0.7);
+  transform-origin: left;
+  transform: scaleX(var(--prog, 0));
+  pointer-events: none;
 }
